@@ -10,7 +10,7 @@ Open `index.html`, `brundage.html` or `sunvalley.html` in any browser. Each page
 ## How the odds are made
 Five weather models (GFS, NOAA's AI model AIGEFS, ECMWF, ECMWF's AI model AIFS, GEM), each run many times. Their average water is scaled to the snow station using past winters, then a rule turns it into the chance of 3, 6 or 12 inches in 24 hours. The rule comes from NOAA's GEFS forecasts over six winters (2020-21 to 2025-26) and was graded on winters it hadn't seen (`backtest/odds.py`).
 
-**Temperature (added December 22, 2026).** For 3 and 6 inches on days 0 to 9, and the first two summary boxes, the rule also uses the temperature near 10,000 feet (700 mb) while the snow falls (`backtest/temp_rule.py`). Four ideas were tested on every day of the six winters, with the pass mark set beforehand (`backtest/better.py`, `results-better.txt`). Extra error cut for 6 inches, days 0 to 9:
+**Temperature (added December 22, 2026).** For 3 and 6 inches on days 0 to 9, and the "days 4 to 10" line under the chart, the rule also uses the temperature near 10,000 feet (700 mb) while the snow falls (`backtest/temp_rule.py`). Four ideas were tested on every day of the six winters, with the pass mark set beforehand (`backtest/better.py`, `results-better.txt`). Extra error cut for 6 inches, days 0 to 9:
 
 | Idea | Three hills | Bogus | Brundage | Sun Valley | Used? |
 |---|---|---|---|---|---|
@@ -43,6 +43,9 @@ How much it beats "normal for winter" for 6 inches (0 = no better, 100% = perfec
 - Germany's ICON failed the same test (+0.8 points, -1.4 to 2.5, October 2 to December 6). It helped on days 0 to 2 and not after, and it stops at 7.5 days. A short-range-only version was not tested as its own idea, so it stays out for now.
 - Scaling by past winters beat the old 90-day method for GFS, ECMWF and GEM.
 - NOAA's National Blend scored badly in the same check, but its archived files may not have been read correctly, so it was left out and not judged.
+
+## The "days 4 to 10" line
+One line under the chart gives the chance of at least one powder day in days 4 to 10, next to normal. It replaced three big numbers (next 3 days, days 4 to 10, days 11 to 16) on December 26, 2026. Those had their own rule, separate from the bars, so the 3-day number could come out lower than a single day inside it. The line is hidden if that ever happens to it.
 
 ## Change since yesterday
 Arrows compare the odds now with the first forecast saved the day before, and skip changes under 3 points. They only show when both were made the same way (same rule, station, scaling and models answering), so a change in method never looks like a change in the weather.

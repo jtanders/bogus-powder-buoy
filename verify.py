@@ -1,6 +1,6 @@
 """Grades the page's own past forecasts against the snow station. Standard library only.
 Run: python3 verify.py   (update.py also calls it) -> log/scores.json and log/scores.md
-Kept per hill in log/: <hill>-full.json   first forecast of each day, frozen: tested odds, raw model share, Weather Service, HRRR, coast buoys
+Kept per hill in log/: <hill>-full.json   first forecast of each day, frozen: tested odds, raw model share, Weather Service, HRRR
                        <hill>-obs.json    most new snow in any 24 hours ending each day, from the station
 Optional: stakes/<hill>.csv with lines like 2026-12-26,7 (resort's 24-hour report) to measure how much lower the settling station reads."""
 import csv, datetime as dt, hashlib, json, pathlib, statistics as st
@@ -17,25 +17,32 @@ def yesterday(h, today, fc):
     r = load(LOG / f"{h['slug']}-full.json").get((today - dt.timedelta(1)).isoformat())
     return {d: v[:3] for d, v in r["days"].items()} if r and r.get("rule") == rule(h, fc) else None
 
-def keep_noaa(today, o, state):
-    """First NOAA outlook of each day, one file per state, so it can be graded later."""
-    f = LOG / ("noaa-outlook.json" if state == "Idaho" else f"noaa-outlook-{state.lower()}.json"); log = load(f)
+def keep_noaa(today, o):
+    """First NOAA outlook of each day, one file for all the hills, so it can be graded later."""
+    f = LOG / "noaa-outlook.json"; log = load(f)
     if today.isoformat() not in log: log[today.isoformat()] = o; dump(f, log)
 
-def versus(slug, r):
-    """Save the resort's report, then its first 24-hour number of each day beside the station's most in any 24 hours that day. For looking at, not for grading."""
-    f = LOG / f"{slug}-resort.json"; log = load(f)
-    if r and r["at"] not in log: log[r["at"]] = {k: v for k, v in r.items() if k != "at"}; dump(f, log)
-    obs = load(LOG / f"{slug}-obs.json"); first = {}
+def seen(slug, r, now):
+    """Save the resort's report under the time it gives. If the numbers changed but that time didn't, save it under the time we saw it and keep theirs as "said"
+    (Bogus did this December 26, 2026). Returns the report, or None if it's over a day old."""
+    f = LOG / f"{slug}-resort.json"; log = load(f); said = r["at"]; new = {k: v for k, v in r.items() if k != "at"}
+    same = [a for a, v in log.items() if v.get("said", a) == said]; at = max(same) if same else said
+    if same and {k: v for k, v in log[at].items() if k != "said"} != new: at = now.replace(tzinfo=None).isoformat(timespec="minutes")
+    if at != said: new["said"] = said
+    if at not in log: log[at] = new; dump(f, log)
+    return {"at": at, **new} if (now.date() - dt.date.fromisoformat(at[:10])).days <= 1 else None
+
+def versus(slug):
+    """The resort's first 24-hour number of each day beside the station's most in any 24 hours that day. For looking at, not for grading."""
+    log = load(LOG / f"{slug}-resort.json"); obs = load(LOG / f"{slug}-obs.json"); first = {}
     for at in sorted(log): first.setdefault(at[:10], log[at]["h24"])
     return [{"d": d, "resort": v, "station": obs.get(d)} for d, v in sorted(first.items())][-7:]
 
 def keep(h, today, D, snow):
-    f = LOG / f"{h['slug']}-full.json"; log = load(f); t = today.isoformat(); s = D.get("spread") or {}; c = D.get("coast")
+    f = LOG / f"{h['slug']}-full.json"; log = load(f); t = today.isoformat(); s = D.get("spread") or {}
     if t not in log:
         log[t] = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "days": {x["d"]: [*x["p"].values(), *x["raw"].values()] for x in D["fc"]["days"]},
-                  "water_only_6in": {x["d"]: x["before"]["6"] for x in D["fc"]["days"]}, "models": D["fc"]["used"], "rule": rule(h, D["fc"]), "range3": s.get("range3"), "nws3": s.get("nws3"), "hrrr1": (s.get("tomorrow") or {}).get("hrrr"),
-                  "coast": [c["rows"][-1]["p"]["6"], (c.get("trial") or {}).get("p")] if c else None}
+                  "water_only_6in": {x["d"]: x["before"]["6"] for x in D["fc"]["days"]}, "models": D["fc"]["used"], "rule": rule(h, D["fc"]), "range3": s.get("range3"), "nws3": s.get("nws3"), "hrrr1": (s.get("tomorrow") or {}).get("hrrr")}
         dump(f, log)
     f = LOG / f"{h['slug']}-obs.json"; obs = load(f); obs.update({r["d"]: r["new"] for r in snow if r.get("new") is not None}); dump(f, obs)
 
@@ -69,12 +76,6 @@ def grade(slug):
            for w in [[(date(i) + dt.timedelta(k)).isoformat() for k in (1, 2, 3)]] if all(d in obs for d in w)]
     if nws: out["three-day totals"] = {"n": len(nws), "NWS average miss": round(st.mean(abs(a - o) for a, _, o in nws), 1), "models average miss": round(st.mean(abs(m - o) for _, m, o in nws), 1),
                                        "note": "station side adds each day's best 24 hours, so a storm over midnight counts high"}
-    c = [(r["coast"], float(max(obs[d] for d in w) >= 6)) for i, r in log.items() if r["coast"] and r["coast"][1] is not None
-         for w in [[(date(i) + dt.timedelta(k)).isoformat() for k in (1, 2, 3)]] if all(d in obs for d in w)]
-    if c:
-        out["coast"] = {"n": len(c), "powder windows": int(sum(y for _, y in c))}
-        for j, nm in ((0, "old rule"), (1, "trial rule")):
-            on = [y for p, y in c if p[j] >= .25]; out["coast"][nm] = {"error": brier([(p[j], y) for p, y in c]), "watches (25% or more)": len(on), "came through": int(sum(on)), "false alarms": len(on) - int(sum(on))}
     f = ROOT / "stakes" / f"{slug}.csv"
     if f.exists():
         q = sorted(float(r[1]) - obs[r[0]] for r in csv.reader(f.open()) if len(r) >= 2 and r[0] in obs)
@@ -87,5 +88,5 @@ if __name__ == "__main__":
     for s, g in A.items():
         md += [f"\n## {s}, since {g['since']}", "| Snow | Range | Graded | Tested | Raw | Always average |", "|---|---|---|---|---|---|"]
         md += [f"| {L} in | {k} | {v['n']} | {v['tested']} | {v['raw']} | {v['always average']} |" for L, x in g["levels"].items() for k, v in x.items()]
-        md += [f"\n{k}: `{json.dumps(g[k])}`" for k in ("three-day totals", "coast", "resort minus station") if k in g]
+        md += [f"\n{k}: `{json.dumps(g[k])}`" for k in ("three-day totals", "resort minus station") if k in g]
     (LOG / "scores.md").write_text("\n".join(md) + "\n"); print("\n".join(md))

@@ -1,4 +1,4 @@
-"""Fetch forecasts, buoy and snow station data for each hill in hills.json and write one self-contained page per hill.
+"""Fetch forecast and snow station data for each hill in hills.json and write one self-contained page per hill.
 Standard library only. Run: python3 update.py"""
 import datetime as dt, functools, html, json, math, pathlib, re, statistics as st, sys, urllib.request, time
 from zoneinfo import ZoneInfo
@@ -10,7 +10,7 @@ LEVELS = (3, 6, 12)
 SPANS = ((0, 3), (3, 10), (10, 16))
 
 DOWN = set()                    # sites that already failed three times this run get one try each after that
-@functools.lru_cache(None)      # hills share the same buoys
+@functools.lru_cache(None)      # hills share NOAA's outlook
 def get(url, raw=False):
     err = None; site = url.split("/")[2]
     for n in range(1 if site in DOWN else 3):
@@ -27,7 +27,7 @@ def get(url, raw=False):
 def station(h, today):
     y = today.year if today.month >= 10 else today.year - 1
     u = ("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=" + h["snotel"] +
-         f"&elements=WTEQ,SNWD,PREC,TOBS&duration=DAILY&beginDate={y}-10-01&endDate={today}")
+         f"&elements=WTEQ,SNWD,PREC&duration=DAILY&beginDate={y}-10-01&endDate={today}")
     raw = get(u)[0]["data"]; s = {e["stationElement"]["elementCode"]: {v["date"][:10]: v.get("value") for v in e["values"]} for e in raw}
     out, prev = [], None
     for d in sorted(s["SNWD"]):
@@ -37,15 +37,14 @@ def station(h, today):
         out.append(r); prev = r
     b = f"{y}-10-30" if today.isoformat() > f"{y}-10-30" else f"{y}-10-01"
     data = get("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=" + h["snotel"] +
-               f"&elements=WTEQ,SNWD,PREC,TOBS&duration=HOURLY&beginDate={b}%2000:00&endDate={today}%2023:00")[0]["data"]
+               f"&elements=WTEQ,SNWD,PREC&duration=HOURLY&beginDate={b}%2000:00&endDate={today}%2023:00")[0]["data"]
     g = snow24.gains(data, raw); best = snow24.by_day(g); end = max(g)                     # most in any 24 hours, snow24.py
     rows = {r["d"]: r for r in out}
     for d, v in best.items():
         if end >= dt.datetime(d.year, d.month, d.day, 23): rows.setdefault(d.isoformat(), {"d": d.isoformat(), "depth": None})["new"] = v
     nov = dt.datetime(y, 11, 1); H = dt.timedelta(hours=24)
     spells = [{"a": (t - H).isoformat(), "b": t.isoformat(), "in": v} for t, v in snow24.storms({t: v for t, v in g.items() if t >= nov}, 2)]
-    temp = [v["value"] for e in data if e["stationElement"]["elementCode"] == "TOBS" for v in e["values"] if v.get("value") is not None and -45 < v["value"] < 75]
-    return [rows[k] for k in sorted(rows)], spells, temp[-1] if temp else None
+    return [rows[k] for k in sorted(rows)], spells
 
 def frozen(c): return min(1, max(0, (2.5 - c) / 2))      # all snow at 0.5 C and colder, all rain at 2.5 C and warmer
 
@@ -141,13 +140,13 @@ def noaa_dates(s):
     m = re.match(r"([A-Z]{3})[A-Z]* (\d+)(?:, (\d{4}))? - (?:([A-Z]{3})[A-Z]* )?(\d+),? (\d{4})", s.strip()); y = int(m[6]); d = lambda mon, day, yr: dt.datetime.strptime(f"{mon} {day} {yr}", "%b %d %Y").date()
     b = d(m[4] or m[1], m[5], y); a = d(m[1], m[2], m[3] or y); return (a if a <= b else a.replace(year=y - 1)), b
 
-def noaa_parse(texts, today, row="IDAHO", state="Idaho"):
-    """texts: newest first, (kind, issued date, text). The state's line in the 6-10 and 8-14 day outlooks, and the strongest heavy-snow risk naming that part of the West. Old ones are dropped."""
+def noaa_parse(texts, today):
+    """texts: newest first, (kind, issued date, text). Idaho's line in the 6-10 and 8-14 day outlooks, and the strongest heavy-snow risk naming Idaho's part of the West. Old ones are dropped."""
     out = {"rows": [], "risk": None}
     for kind, day, t in texts:
         if (today - day).days > 3: continue
         if kind == "FXUS06" and not out["rows"]:
-            when, idaho = re.findall(r"DAY OUTLOOK FOR ([A-Z].*)", t), re.findall(rf"(?<!\S){row}\s+([ANB])\s+([ANB])\b", t)
+            when, idaho = re.findall(r"DAY OUTLOOK FOR ([A-Z].*)", t), re.findall(r"IDAHO\s+([ANB])\s+([ANB])\b", t)
             sure = re.findall(r"CONFIDENCE\s+FOR\s+THE\s+\S+\s+DAY\s+PERIOD:[^,]*,\s*([1-5])\s+(?:out|on\s+a\s+scale)", t)      # the forecaster's own 1 to 5, for the whole country
             if len(when) == len(idaho) == 2:
                 for w, (temp, wet), c in zip(when, idaho, sure if len(sure) == 2 else (None, None)):
@@ -157,22 +156,22 @@ def noaa_parse(texts, today, row="IDAHO", state="Idaho"):
             m = re.search(r"HAZARDS\s*\n(.*?)DETAILED", t, re.S)
             if not m: continue
             L = [re.sub(r"\s+", " ", x).strip() for x in re.split(r"\n\s*\n", m[1])]; out["risk"] = ""
-            west = lambda x: re.search(rf"{state}|Intermountain|Interior West|Rockies", re.sub(r"(?:Southern|Central|Southern and Central|Central and Southern) Rockies", "", x) if "Northern" not in x else x)
+            west = lambda x: re.search(r"Idaho|Intermountain|Interior West|Rockies", re.sub(r"(?:Southern|Central|Southern and Central|Central and Southern) Rockies", "", x) if "Northern" not in x else x)
             for lev in ("High", "Moderate", "Slight"):
                 q = [x for x in L if x.startswith(lev + " risk") and re.search(r"\bsnow\b", x) and west(x)]
                 if q: out["risk"] = {"level": lev, "text": re.sub(r"(?:, (?:Sun|Mon|Tue|Wed|Thu|Fri|Sat)(?:-(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat))?)+(?=, )", "", q[0])}; break
     return {**out, "risk": out["risk"] or None} if out["rows"] or out["risk"] else None
 
-@functools.lru_cache(None)      # one outlook per state
-def noaa(today, row, state):
-    """NOAA's Climate Prediction Center outlooks for the state, from the Weather Service's text feed. Shown beside the odds, never mixed in."""
+@functools.lru_cache(None)      # one outlook for all the hills
+def noaa(today):
+    """NOAA's Climate Prediction Center outlooks for Idaho, from the Weather Service's text feed. Shown beside the odds, never mixed in."""
     L = sorted((x for x in get("https://api.weather.gov/products/types/PMD")["@graph"] if x["wmoCollectiveId"] in ("FXUS06", "FXUS21")), key=lambda x: x["issuanceTime"], reverse=True); o = {"rows": [], "risk": None}; T = []
     for kind in ("FXUS06", "FXUS21"):
         for x in [x for x in L if x["wmoCollectiveId"] == kind][:4]:       # other bulletins share the code, so look past a few
             T.append((kind, dt.date.fromisoformat(x["issuanceTime"][:10]), get("https://api.weather.gov/products/" + x["id"])["productText"]))
             if re.search(r"IDAHO\s+[ANB]" if kind == "FXUS06" else r"HAZARDS\s*\n", T[-1][2]): break
-    o = noaa_parse(T, today, row, state)
-    if o: verify.keep_noaa(today, o, state)
+    o = noaa_parse(T, today)
+    if o: verify.keep_noaa(today, o)
     return o
 
 N, Q = r"(\d+(?:\.\d+)?)", r"\s*[\"\u201d\u2033]"
@@ -182,14 +181,14 @@ RESORT = {      # what each resort's page says, in the order it prints it
     "sunvalley": (rf"Last Updated: (?P<at>[A-Z][a-z]+ \d+), (?P<clock>\d+:\d\d [AP]M) MT Bald Mountain Dollar Mountain Snow Report Overnight {N}{Q} Base (?P<depth>{N}){Q} 24 hours (?P<h24>{N}){Q} Season (?P<season>{N}){Q} 7 days (?P<d7>{N}){Q}", "%b %d")}
 
 def resort_parse(slug, page, today):
-    """The resort's own snow report. Raises if the page's wording changed; None if the report is over a day old."""
+    """The resort's own snow report. Raises if the page's wording changed. verify.seen() dates it."""
     x = re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", page); x = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))); pat, fmt = RESORT[slug]; m = re.search(pat, x)
     if not m: raise ValueError("snow report wording changed")
     at = dt.datetime.strptime(f"{m['at']} {today.year} {m['clock'].replace(' ', '')}", fmt + " %Y %I:%M%p")
     if at.date() > today + dt.timedelta(1): at = at.replace(year=today.year - 1)       # a December report read in January
     o = {k: float(v) for k, v in m.groupdict().items() if k not in ("at", "clock")}
     if o["h24"] > 60 or o["h24"] > o["d7"] + 1 or o["depth"] > 300: raise ValueError(f"snow report looks wrong: {o}")
-    return {"at": at.isoformat(timespec="minutes"), **o} if (today - at.date()).days <= 1 else None
+    return {"at": at.isoformat(timespec="minutes"), **o}
 
 def spread(fc, nw, hi, today):
     """Does the Weather Service land inside the range of our model runs? Compares tomorrow and the two days after."""
@@ -212,90 +211,6 @@ def nws(h):
     return {"snow": {k: round(v, 1) for k, v in snow.items()}, "level": {k: round(max(v), -2) for k, v in lvl.items()},
             "text": [{"name": x["name"], "text": x["detailedForecast"]} for x in per]}
 
-def buoy(h, snow):
-    b = h["buoy"]; hourly = {}
-    for ln in get(f"https://www.ndbc.noaa.gov/data/realtime2/{b['id']}.txt", raw=True).splitlines():
-        f = ln.split()
-        if ln.startswith("#") or len(f) < 9 or f[8] == "MM": continue
-        hourly.setdefault(dt.datetime(*map(int, f[:4])), []).append(float(f[8]) * 3.28084)
-    hourly = {k: st.median(v) for k, v in hourly.items()}; H = dt.timedelta(hours=1); day = {}
-    for t in hourly:                                    # 3-hour median, then the day's peak, as in backtest.py
-        day.setdefault(t.date(), []).append(st.median([hourly[u] for u in (t - H, t, t + H) if u in hourly]))
-    peak = {d: max(v) for d, v in day.items() if len(v) >= 6}; pops, last = [], None
-    gain = {r["d"]: r.get("new") for r in snow}
-    for d in sorted(peak):
-        prior = [peak[d - dt.timedelta(n)] for n in range(1, 5) if d - dt.timedelta(n) in peak]
-        if len(prior) >= 2 and peak[d] >= b["pop_ft"] and min(prior) <= b["drop"] * b["pop_ft"] and (last is None or (d - last).days >= 4):
-            last = d; w = b["windows"][-1]; span = [(d + dt.timedelta(n)).isoformat() for n in range(w["from"], w["to"] + 1)]
-            best = max((gain[x] for x in span if gain.get(x) is not None), default=None)
-            pops.append({"d": d.isoformat(), "ft": round(peak[d], 1), "from": span[0], "to": span[-1], "best": best,
-                         "done": gain.get(span[-1]) is not None})
-    now = max(hourly)
-    return {"days": [{"d": d.isoformat(), "ft": round(peak[d], 1)} for d in sorted(peak)], "pops": pops,
-            "now": round(hourly[now], 1), "at": now.isoformat() + "Z"}
-
-def daily(bid):
-    """45 days from one buoy: {day: peak feet}, {day: lowest hPa}. A day still under way uses the last 24 hours."""
-    wave, pres = {}, {}
-    for ln in get(f"https://www.ndbc.noaa.gov/data/realtime2/{bid}.txt", raw=True).splitlines():
-        f = ln.split()
-        if ln.startswith("#") or len(f) < 13: continue
-        t = dt.datetime(*map(int, f[:4]))
-        if f[8] != "MM": wave.setdefault(t, []).append(float(f[8]) * 3.28084)
-        if f[12] != "MM" and 940 < float(f[12]) < 1060: pres[t] = min(pres.get(t, 9999), float(f[12]))
-    H = dt.timedelta(hours=1); wave = {k: st.median(v) for k, v in wave.items()}
-    wave = {t: st.median([wave[u] for u in (t - H, t, t + H) if u in wave]) for t in wave}
-    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None); W, P = {}, {}
-    for src, dst, pick in ((wave, W, max), (pres, P, min)):
-        for d in {t.date() for t in src}:
-            v = [x for t, x in src.items() if (t.date() == d if d < now.date() else now - 24 * H <= t <= now)]
-            if len(v) >= 6: dst[d] = pick(v)
-    return W, P
-
-def trial(c, W, P, last, temp):
-    """The coast rule plus pressure trend, wind and the station's temperature (backtest/gated.py). Shown beside the old rule, not in place of it."""
-    t = c["trial"]; now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None); q = {"tend": {}, "u": {}, "v": {}}; H = dt.timedelta(hours=24)
-    end = min(now, dt.datetime(last.year, last.month, last.day) + H); move = []
-    for b in c["ids"]:
-        try: L = get(f"https://www.ndbc.noaa.gov/data/realtime2/{b}.txt", raw=True).splitlines()
-        except RuntimeError: continue
-        p, old, u, v = [], [], [], []
-        for ln in L:
-            f = ln.split()
-            if ln.startswith("#") or len(f) < 13: continue
-            at = dt.datetime(*map(int, f[:5]))
-            if not end - 2 * H < at <= end: continue
-            new = at > end - H
-            if f[12] != "MM": (p if new else old).append(float(f[12]))
-            if new and "MM" not in f[5:7]: r = math.radians(float(f[5])); u.append(-float(f[6]) * math.sin(r)); v.append(-float(f[6]) * math.cos(r))
-        if len(p) >= 6 and len(old) >= 6: x = st.mean(p) - st.mean(old); move.append(x); q["tend"][b] = (x - t["tend"][b][0]) / t["tend"][b][1]
-        if len(u) >= 6: q["u"][b] = (st.mean(u) - t["u"][b][0]) / t["u"][b][1]; q["v"][b] = (st.mean(v) - t["v"][b][0]) / t["v"][b][1]
-    if temp is None or min(map(len, q.values())) < 2: return None
-    z = [st.mean((s[b][last] - ref[b][0]) / ref[b][1] for b in s if last in s[b]) for s, ref in ((W, c["wave"]), (P, c["pres"]))]
-    x = z + [st.mean(q[k].values()) for k in ("tend", "u", "v")] + [(temp - t["t"][0]) / t["t"][1]]
-    return {"p": round(logistic(t["w"], x), 3), "temp": round(temp), "falling": st.mean(move) < 0}
-
-def coast(h, snow, temp):
-    """Oregon/Washington buoys -> odds of a powder day in the next 1-3 days (backtest/nearterm.py)."""
-    c = json.loads((ROOT / h["coast"]).read_text()); W, P, bad = {}, {}, []
-    for b in c["ids"]:
-        try: W[b], P[b] = daily(b)
-        except Exception as e: print("coast:", e, file=sys.stderr); bad.append(b)
-    def z(src, ref, d):
-        v = [(s[d] - ref[b][0]) / ref[b][1] for b, s in src.items() if d in s]
-        return st.mean(v) if len(v) >= 2 else None
-    rows, gain = [], {r["d"]: r.get("new") for r in snow}
-    for d in sorted({d for s in W.values() for d in s}):
-        a, b = z(W, c["wave"], d), z(P, c["pres"], d)
-        if a is None or b is None: continue
-        p = {k: round(1 / (1 + math.exp(-(w[0] + w[1] * a + w[2] * b))), 3) for k, w in (("6", c["w6"]), ("3", c["w3"]))}
-        rows.append({"d": d.isoformat(), "p": p, "new": gain.get(d.isoformat())})
-    last = max(d for s in W.values() for d in s)
-    if not rows or rows[-1]["d"] != last.isoformat(): raise RuntimeError("fewer than two coast buoys reporting")
-    now = [{"id": b, "ft": round(W[b][last], 1), "ft0": round(c["wave"][b][0], 1), "hpa": round(P[b][last]), "hpa0": round(c["pres"][b][0])}
-           for b in c["ids"] if last in W.get(b, {}) and last in P.get(b, {})]
-    return {"rows": rows, "now": now, "normal": {"6": c["normal6"], "3": c["normal3"]}, "low": c["low"], "high": c["high"], "trial": trial(c, W, P, last, temp)}
-
 def score(h, today, fc, snow):
     """Keep the first forecast of each day, then grade the 3-days-ahead call against the station."""
     f = ROOT / "log" / f"{h['slug']}-24h.json"; log = json.loads(f.read_text()) if f.exists() else {}
@@ -315,9 +230,6 @@ def last_station(path, today):
     ok = o.get("snow") and (today - dt.date.fromisoformat(o["snow"][-1]["d"])).days < 7
     return (o["snow"], o["season"]) if ok else ([], None)
 
-COAST_USED = "The coast watch uses five buoys off Oregon and Washington. High waves and low pressure there mean a storm is coming ashore, and __SHORT__ is often next. Its rule was set on winters through 2014-15 and then checked on the 11 winters after that."
-COAST_NOT = "The other hills also get a coast watch from five buoys off Oregon and Washington. We tested it for __SHORT__ and it was barely better than a coin flip this far inland, so it’s left off here."
-
 def main():
     tpl = (ROOT / "template.html").read_text(); ok = False; hills = json.loads((ROOT / "hills.json").read_text())
     page_of = lambda i, h: "index.html" if i == 0 else h["slug"] + ".html"
@@ -327,24 +239,22 @@ def main():
             try: return fn()
             except Exception as e:
                 print(f"{h['slug']} {name}: {e!r}", file=sys.stderr); D["missing"].append(name); return empty
-        snow, spells, temp = part("snow station", lambda: station(h, today), ([], [], None)); old = None
+        snow, spells = part("snow station", lambda: station(h, today), ([], [])); old = None
         if not snow: snow, old = last_station(ROOT / page_of(i, h), today)
         D["fc"] = part("forecast models", lambda: forecast(h, today))
         if not D["fc"]: print(h["slug"], "no forecast, page left as it was", file=sys.stderr); continue
-        D["nws"] = part("National Weather Service", lambda: nws(h)); D["buoy"] = part("buoy", lambda: buoy(h, snow))
-        D["noaa"] = part("NOAA outlook", lambda: noaa(today, *h["noaa"][:2]))
-        D["resort"] = part("resort snow report", lambda: resort_parse(h["slug"], get(h["report"], raw=True), today)) if h["slug"] in RESORT else None      # Bridger Bowl's terms don't allow scripts, so its page only links to the report
-        if h.get("coast") and (today.month >= 11 or (today.month, today.day) <= (4, 12)):   # tested Nov 1 - Apr 12 only
-            D["coast"] = part("coast buoys", lambda: coast(h, snow, temp))
+        D["nws"] = part("National Weather Service", lambda: nws(h))
+        D["noaa"] = part("NOAA outlook", lambda: noaa(today))
+        D["resort"] = part("resort snow report", lambda: verify.seen(h["slug"], resort_parse(h["slug"], get(h["report"], raw=True), today), dt.datetime.now(ZoneInfo(h["tz"]))))
         hi = part("HRRR", lambda: hrrr(h, today)); D["spread"] = spread(D["fc"], D["nws"], hi, today)
         D["was"] = verify.yesterday(h, today, D["fc"])
         D["score"] = score(h, today, D["fc"], snow); verify.keep(h, today, D, snow); D["grade"] = part("grades", lambda: verify.grade(h["slug"])); D["trust"] = part("grades", lambda: verify.trust(h["slug"])); D["snow"] = snow[-45:]
-        D["versus"] = part("resort log", lambda: verify.versus(h["slug"], D["resort"]), [])
+        D["versus"] = part("resort log", lambda: verify.versus(h["slug"]), [])
         D["season"] = {"powder": sum(s["in"] >= h["powder_in"] for s in spells), "spells": spells[:6]} if not old else old
         D["built"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
         D["hills"] = [{"name": x["name"], "url": "./" if j == 0 else page_of(j, x), "here": x is h} for j, x in enumerate(hills)]
         blob = json.dumps(D, separators=(",", ":")).replace("<", "\\u003c")
-        page = tpl.replace("__COAST__", COAST_USED if h.get("coast") else COAST_NOT).replace("__HILL__", h["name"]).replace("__SHORT__", h["short"]).replace("__SNOWIEST__", h["snowiest"]).replace("__REPORT__", h["report"]).replace("__STATE__", h["place"].split(", ")[1]).replace("__AREA__", h["noaa"][2]).replace("__TESTED__", h.get("tested", "six")).replace("__SKILL__", h.get("skill", "clearly through day 7 and slightly through day 12")).replace("__WINTERS__", str(h["winters"])).replace("__FEET__", f"{h['snotel_ft']:,}").replace("__STATION__", h["station"].split(" station")[0]).replace("/*DATA*/null", blob)
+        page = tpl.replace("__HILL__", h["name"]).replace("__SHORT__", h["short"]).replace("__SNOWIEST__", h["snowiest"]).replace("__REPORT__", h["report"]).replace("__WINTERS__", str(h["winters"])).replace("__FEET__", f"{h['snotel_ft']:,}").replace("__STATION__", h["station"].split(" station")[0]).replace("/*DATA*/null", blob)
         (ROOT / page_of(i, h)).write_text(page); ok = True; print(h["slug"], "ok", "missing:", D["missing"] or "none")
     sys.exit(0 if ok else 1)
 

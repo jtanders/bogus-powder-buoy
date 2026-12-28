@@ -178,12 +178,13 @@ N, Q = r"(\d+(?:\.\d+)?)", r"\s*[\"\u201d\u2033]"
 RESORT = {      # what each resort's page says, in the order it prints it
     "bogus": (rf"Season Total (?P<season>{N}){Q}.*?Total Depth (?P<depth>{N}){Q}.*?24H (?P<h24>{N}){Q}.*?Last 7 Days (?P<d7>{N}){Q}.*?Last update: (?P<at>[A-Z][a-z]+ \d+)[a-z]*, (?P<clock>\d+:\d\d [AP]M)", "%B %d"),
     "brundage": (rf"Last Updated (?P<at>\d+/\d+)/\d+ (?P<clock>\d+:\d\d ?[AP]M).*?Base \([\d,]+'\) 24 Hours: (?P<h24>{N}){Q}.*?1 Week: (?P<d7>{N}){Q} Lakeview \([\d,]+'\) 24 Hours: (?P<up24>{N}){Q}.*?Snow Depths Base: (?P<depth>{N}){Q}.*?Season Snowfall \(Base\): (?P<season>{N}){Q}", "%m/%d"),
-    "sunvalley": (rf"Last Updated: (?P<at>[A-Z][a-z]+ \d+), (?P<clock>\d+:\d\d [AP]M) MT Bald Mountain Dollar Mountain Snow Report Overnight {N}{Q} Base (?P<depth>{N}){Q} 24 hours (?P<h24>{N}){Q} Season (?P<season>{N}){Q} 7 days (?P<d7>{N}){Q}", "%b %d")}
+    "sunvalley": ((rf"Snowfall {N}{Q} Overnight (?P<h24>{N}){Q} 24 hours (?P<d7>{N}){Q} 7 days (?P<depth>{N}){Q} Base (?P<season>{N}){Q} Season Last Updated: (?P<at>[A-Z][a-z]+ \d+), (?P<clock>\d+:\d\d [AP]M)",      # since December 27, 2026: number first, Bald Mountain before Dollar
+        rf"Last Updated: (?P<at>[A-Z][a-z]+ \d+), (?P<clock>\d+:\d\d [AP]M) MT Bald Mountain Dollar Mountain Snow Report Overnight {N}{Q} Base (?P<depth>{N}){Q} 24 hours (?P<h24>{N}){Q} Season (?P<season>{N}){Q} 7 days (?P<d7>{N}){Q}"), "%b %d")}
 
 def resort_parse(slug, page, today):
     """The resort's own snow report. Raises if the page's wording changed. verify.seen() dates it."""
-    x = re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", page); x = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))); pat, fmt = RESORT[slug]; m = re.search(pat, x)
-    if not m: raise ValueError("snow report wording changed")
+    x = re.sub(r"(?s)<(script|style)\b.*?</\1>", " ", page); x = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", x))); pat, fmt = RESORT[slug]; m = next(filter(None, (re.search(p, x) for p in ((pat,) if isinstance(pat, str) else pat))), None)
+    if not m: i = max(0, x.lower().find("last updat")); raise ValueError(f"snow report wording changed. It now reads: {x[max(0, i - 150):i + 450]}")
     at = dt.datetime.strptime(f"{m['at']} {today.year} {m['clock'].replace(' ', '')}", fmt + " %Y %I:%M%p")
     if at.date() > today + dt.timedelta(1): at = at.replace(year=today.year - 1)       # a December report read in January
     o = {k: float(v) for k, v in m.groupdict().items() if k not in ("at", "clock")}
@@ -241,6 +242,9 @@ def main():
                 print(f"{h['slug']} {name}: {e!r}", file=sys.stderr); D["missing"].append(name); return empty
         snow, spells = part("snow station", lambda: station(h, today), ([], [])); old = None
         if not snow: snow, old = last_station(ROOT / page_of(i, h), today)
+        if h.get("second"):                                   # a second station, shown beside the first. The odds and grades stay on the first
+            q = part(h["second"]["name"] + " snow station", lambda: station(h["second"], today))
+            D["second"] = {"snow": q[0][-45:], "powder": sum(s["in"] >= h["powder_in"] for s in q[1])} if q else None
         D["fc"] = part("forecast models", lambda: forecast(h, today))
         if not D["fc"]: print(h["slug"], "no forecast, page left as it was", file=sys.stderr); continue
         D["nws"] = part("National Weather Service", lambda: nws(h))

@@ -155,6 +155,14 @@
     "tz": "America/Boise",
     "snotel": "450:ID:SNTL",
     "snotel_ft": 8390,
+    "second": {
+      "snotel": "490:ID:SNTL",
+      "ft": 8790,
+      "name": "Galena Summit",
+      "first": "Dollarhide",
+      "short": "Galena",
+      "where": "Galena Summit station, about 21 miles northwest of Baldy"
+    },
     "powder_in": 6,
     "fluff": [
       [15, 9.1],

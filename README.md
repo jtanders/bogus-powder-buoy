@@ -83,6 +83,11 @@ Each update reads the snow totals printed on the three resorts' public report pa
 
 No USDA station sits on Baldy. Dollarhide Summit replaced Hyndman (7,590 ft, 6.9 powder days a winter) on December 22, 2026, at the owner's request. The weather models are still read at Baldy, with temperature set for Dollarhide's height and water scaled to Dollarhide's gauge. Forecasts saved for Hyndman are in `log/old/` and aren't graded.
 
+**Galena Summit (added December 28, 2026).** Sun Valley's page also shows Galena Summit (490, 8,790 ft, about 21 miles northwest of Baldy), next to Dollarhide. The odds and grades stay on Dollarhide.
+- Day to day the two track closely (0.85, 23 winters). When Dollarhide had a powder day, Galena had one within a day of it 73% of the time, and 84% the other way around. Galena averages 11.0 separate powder days a winter against Dollarhide's 12.8, counted November through April.
+- Dollarhide's odds, unchanged, held up at Galena over six winters (`backtest/second_station.py`, `results-second-station.txt`). For 6 inches they cut the error 46% on days 1 to 3 and 32% on days 4 to 6. A rule fit to Galena itself did about the same (48% and 32%), so it doesn't need its own.
+- If Galena doesn't answer, its column drops out and the odds aren't affected.
+
 ## Buoys: tested, then dropped
 The page showed a Hawaii buoy and five coast buoys until December 26, 2026. They never fed the odds. The owner had them removed because they added little. The test record is below, and the scripts are still in `backtest/`.
 

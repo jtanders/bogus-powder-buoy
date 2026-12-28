@@ -1,0 +1,47 @@
+
+next 5 days, all: 1705 forecasts, said 7.1, fell 7.3, typical miss 3.3
+   half    held 56% (below 20%, above 24%)  average 4 to 9 in   by winter 54% 60% 54% 60% 59% 47%
+   2 in 3  held 72% (below 13%, above 15%)  average 3 to 11 in   by winter 70% 77% 73% 75% 73% 61%
+   4 in 5  held 84% (below 6%, above 9%)  average 2 to 13 in   by winter 85% 88% 87% 86% 84% 73%
+
+next 5 days, Bogus: 540 forecasts, said 6.9, fell 7.0, typical miss 3.6
+   half    held 56% (below 22%, above 23%)  average 3 to 10 in
+   2 in 3  held 74% (below 10%, above 15%)  average 3 to 11 in
+   4 in 5  held 86% (below 5%, above 9%)  average 2 to 13 in
+
+next 5 days, Brundage: 668 forecasts, said 7.2, fell 7.0, typical miss 3.2
+   half    held 56% (below 21%, above 23%)  average 4 to 9 in
+   2 in 3  held 71% (below 14%, above 15%)  average 3 to 11 in
+   4 in 5  held 84% (below 7%, above 9%)  average 2 to 12 in
+
+next 5 days, Sun Valley: 497 forecasts, said 7.1, fell 8.0, typical miss 3.1
+   half    held 56% (below 19%, above 25%)  average 5 to 10 in
+   2 in 3  held 71% (below 14%, above 15%)  average 4 to 11 in
+   4 in 5  held 84% (below 7%, above 9%)  average 3 to 13 in
+
+days 6 to 10, all: 1878 forecasts, said 6.2, fell 6.3, typical miss 4.3
+   half    held 57% (below 19%, above 24%)  average 2 to 9 in   by winter 59% 59% 58% 60% 55% 49%
+   2 in 3  held 74% (below 9%, above 16%)  average 1 to 11 in   by winter 78% 75% 76% 79% 72% 65%
+   4 in 5  held 87% (below 3%, above 10%)  average 1 to 14 in   by winter 89% 88% 90% 89% 84% 79%
+
+days 6 to 10, Bogus: 592 forecasts, said 6.0, fell 6.0, typical miss 4.3
+   half    held 56% (below 19%, above 24%)  average 2 to 9 in
+   2 in 3  held 75% (below 8%, above 17%)  average 1 to 11 in
+   4 in 5  held 86% (below 3%, above 11%)  average 0 to 13 in
+
+days 6 to 10, Brundage: 729 forecasts, said 6.5, fell 6.2, typical miss 4.2
+   half    held 58% (below 18%, above 23%)  average 2 to 9 in
+   2 in 3  held 74% (below 10%, above 16%)  average 2 to 11 in
+   4 in 5  held 86% (below 4%, above 10%)  average 1 to 13 in
+
+days 6 to 10, Sun Valley: 557 forecasts, said 6.1, fell 6.7, typical miss 4.4
+   half    held 55% (below 20%, above 25%)  average 2 to 9 in
+   2 in 3  held 74% (below 10%, above 17%)  average 1 to 12 in
+   4 in 5  held 88% (below 2%, above 10%)  average 0 to 15 in
+
+Examples from the 2-in-3 rule, all six winters
+  Bogus      next 5 days 4 -> 1-7, 8 -> 3-12, 12 -> 5-17, 20 -> 10-27; days 6 to 10 4 -> 0-9, 8 -> 2-14, 12 -> 3-18, 20 -> 6-25
+  Brundage   next 5 days 4 -> 1-7, 8 -> 4-12, 12 -> 7-17, 20 -> 13-27; days 6 to 10 4 -> 0-9, 8 -> 2-13, 12 -> 4-16, 20 -> 9-22
+  Sun Valley next 5 days 4 -> 2-8, 8 -> 5-13, 12 -> 8-17, 20 -> 14-25; days 6 to 10 4 -> 0-10, 8 -> 2-14, 12 -> 4-17, 20 -> 7-23
+
+{"Bogus": [[[0.0, -0.8784, 0.6931], [0.0, 1.5222, 1.0065]], [[0.2096, -0.8435, 0.4835], [-0.6618, 3.8676, 0.4047]]], "Brundage": [[[0.0, -1.4341, 0.9905], [0.0, 1.1244, 1.0957]], [[0.6037, -1.6193, 0.7588], [-1.5268, 4.8793, 0.0701]]], "Sun Valley": [[[0.0, -1.0793, 0.9588], [0.0, 2.7114, 0.637]], [[0.2993, -1.1261, 0.6019], [-0.1185, 4.5714, 0.1293]]]}

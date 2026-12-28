@@ -47,10 +47,16 @@ How much it beats "normal for winter" for 6 inches (0 = no better, 100% = perfec
 ## The "days 4 to 10" line
 One line under the chart gives the chance of at least one powder day in days 4 to 10, next to normal. It replaced three big numbers (next 3 days, days 4 to 10, days 11 to 16) on December 26, 2026. Those had their own rule, separate from the bars, so the 3-day number could come out lower than a single day inside it. The line is hidden if that ever happens to it.
 
-## Odds or Inches
-The chart opens on the odds. The Inches button shows the models' average inches for each calendar day, with a faded part that 1 day in 10 should top. Red is the best storm in both views. The two can peak on different days, because the odds count any 24 hours ending that day. So when more snow is due the day before the best odds, the page calls the two days one storm and gives the inches for both.
+## Snow first, then the odds
+The top of the page talks about ski conditions and shows new snow: the models' average inches for each calendar day, with a faded part that 1 day in 10 should top. Totals sit over the next 5 days and days 6 to 10. Nothing is added up past day 10, because that hasn't been tested. The odds have their own chart below.
 
-Crediting the 24 hours to the day most of the snow falls was tested instead (`backtest/credit.py`). The two views then picked the same day 72% of the time instead of 54%, but the odds got slightly worse (error cut 24% instead of 25%, and as much as 3.4 points worse in the 95% range), so the odds were left alone. Calling two days one storm covers 82%.
+The headline follows the best odds of 6 inches in 24 hours: 60% or more "Break out the powder boards", 40% "Wax up the powder boards", 15% "Keep the powder boards handy". Under that it's corduroy, which only means little new snow is due. The page doesn't know what was groomed.
+
+A range on the totals was tested (`backtest/inches_total.py`) and left off: to hold about 3 times in 4 it has to run about 8 inches wide on the next 5 days.
+
+Red is the best storm in both charts. The two can peak on different days, because the odds count any 24 hours ending that day. So when more snow is due the day before the best odds, the page calls the two days one storm and gives the inches for both.
+
+Crediting the 24 hours to the day most of the snow falls was tested instead (`backtest/credit.py`). The two charts then picked the same day 72% of the time instead of 54%, but the odds got slightly worse (error cut 24% instead of 25%, and as much as 3.4 points worse in the 95% range), so the odds were left alone. Calling two days one storm covers 82%.
 
 Tested on six winters with NOAA's ensemble, one of the page's five models (`backtest/inches.py`, `inches_range.py`): the average inches came out close to what fell, and beat guessing the usual snow for the date by 46% on days 1 to 3, 27% on days 4 to 6 and 9% on days 7 to 9. The plain spread of the model runs was too narrow (topped 1 day in 4 or 5), so the faded part comes from what fell in past winters instead: topped 10 to 11% of the time at every range. Days past 9 borrow the days 7 to 9 numbers and aren't tested.
 

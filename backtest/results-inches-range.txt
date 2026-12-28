@@ -1,0 +1,38 @@
+
+Midnight to midnight, as the page does it
+  all        today     n   800  above 11%  below 4%   said 2.9, range 0.3 to 6.2, fell 3.1   winter by winter 9% 10% 11% 11% 12% 13%
+  all        days 1-3  n  2478  above 11%  below 1%   said 2.7, range 0.0 to 6.2, fell 2.9   winter by winter 9% 15% 12% 10% 10% 15%
+  all        days 4-6  n  2655  above 11%  below 0%   said 2.2, range 0.0 to 6.1, fell 2.3   winter by winter 11% 12% 9% 12% 15% 8%
+  all        days 7-9  n  2990  above 10%  below 0%   said 1.9, range 0.0 to 5.3, fell 1.7   winter by winter 11% 10% 8% 12% 14% 8%
+  Bogus      today     n   259  above 11%  below 0%   said 2.8, range 0.0 to 6.1, fell 3.0 
+  Bogus      days 1-3  n   798  above 12%  below 0%   said 2.6, range 0.0 to 6.5, fell 2.8 
+  Bogus      days 4-6  n   837  above 11%  below 0%   said 2.1, range 0.0 to 6.0, fell 2.2 
+  Bogus      days 7-9  n   930  above 10%  below 0%   said 1.8, range 0.0 to 5.4, fell 1.6 
+  Brundage   today     n   334  above 11%  below 0%   said 2.7, range 0.0 to 5.9, fell 2.7 
+  Brundage   days 1-3  n  1022  above 11%  below 0%   said 2.5, range 0.0 to 5.8, fell 2.6 
+  Brundage   days 4-6  n  1109  above 12%  below 0%   said 2.2, range 0.0 to 5.8, fell 2.2 
+  Brundage   days 7-9  n  1247  above 10%  below 0%   said 1.9, range 0.0 to 5.0, fell 1.7 
+  Sun Valley today     n   207  above 11%  below 17%   said 3.2, range 1.1 to 6.8, fell 3.7 
+  Sun Valley days 1-3  n   658  above 11%  below 4%   said 3.0, range 0.1 to 6.6, fell 3.3 
+  Sun Valley days 4-6  n   709  above 11%  below 0%   said 2.4, range 0.0 to 6.7, fell 2.7 
+  Sun Valley days 7-9  n   813  above 10%  below 0%   said 2.0, range 0.0 to 5.7, fell 1.9 
+{"Bogus": [{"pull": [-0.0544, 1.0895], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 0.3766, 2.0011]}, {"pull": [0.0106, 1.0262], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 0.305, 2.3346]}, {"pull": [0.1539, 0.8988], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 1.8625, 1.5966]}, {"pull": [0.2547, 0.7431], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 3.0543, 0.7594]}], "Brundage": [{"pull": [-0.1355, 1.073], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 0.344, 1.9505]}, {"pull": [-0.0921, 1.064], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 0.9856, 1.6826]}, {"pull": [0.0079, 0.9788], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 1.363, 1.7659]}, {"pull": [0.226, 0.7314], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 2.7386, 0.6893]}], "Sun Valley": [{"pull": [0.0422, 1.0793], "lo": [-0.0, -0.6822, 0.7037], "hi": [-0.0, 2.2394, 0.8889]}, {"pull": [0.0883, 1.0148], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 2.7897, 0.6221]}, {"pull": [0.088, 1.0398], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 2.5798, 1.1955]}, {"pull": [0.2184, 0.8205], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 3.4695, 0.4411]}]}
+
+Most in any 24 hours, pulled
+  all        today     n  1226  above 10%  below 10%   said 3.7, range 0.9 to 7.6, fell 3.9   winter by winter 11% 11% 10% 7% 9% 11%
+  all        days 1-3  n  4009  above 10%  below 10%   said 3.6, range 0.6 to 7.3, fell 3.8   winter by winter 9% 15% 11% 8% 6% 16%
+  all        days 4-6  n  4682  above 11%  below 0%   said 3.0, range 0.0 to 7.4, fell 3.2   winter by winter 9% 14% 10% 8% 12% 12%
+  all        days 7-9  n  5891  above 10%  below 0%   said 2.4, range 0.0 to 7.0, fell 2.5   winter by winter 9% 11% 10% 11% 14% 8%
+  Bogus      today     n   388  above 10%  below 9%   said 3.6, range 0.5 to 7.5, fell 3.8 
+  Bogus      days 1-3  n  1291  above 11%  below 8%   said 3.5, range 0.2 to 7.5, fell 3.7 
+  Bogus      days 4-6  n  1547  above 11%  below 0%   said 2.8, range 0.0 to 7.5, fell 3.0 
+  Bogus      days 7-9  n  1905  above 11%  below 0%   said 2.2, range 0.0 to 6.9, fell 2.4 
+  Brundage   today     n   466  above 10%  below 11%   said 3.8, range 0.9 to 7.4, fell 3.9 
+  Brundage   days 1-3  n  1539  above 10%  below 10%   said 3.6, range 0.5 to 7.0, fell 3.7 
+  Brundage   days 4-6  n  1740  above 11%  below 0%   said 3.1, range 0.0 to 7.2, fell 3.2 
+  Brundage   days 7-9  n  2221  above 10%  below 0%   said 2.4, range 0.0 to 7.0, fell 2.5 
+  Sun Valley today     n   372  above 9%  below 10%   said 3.7, range 1.3 to 7.8, fell 4.1 
+  Sun Valley days 1-3  n  1179  above 10%  below 11%   said 3.7, range 1.1 to 7.5, fell 4.0 
+  Sun Valley days 4-6  n  1395  above 10%  below 0%   said 3.1, range 0.0 to 7.6, fell 3.3 
+  Sun Valley days 7-9  n  1765  above 10%  below 0%   said 2.4, range 0.0 to 7.2, fell 2.5 
+{"Bogus": [{"pull": [0.3461, 1.3818], "lo": [-0.0, -0.4881, 0.5052], "hi": [-0.0, 5.1811, -0.0019]}, {"pull": [0.1364, 1.3375], "lo": [-0.0, -0.2918, 0.2742], "hi": [-0.0, 2.3832, 1.5487]}, {"pull": [0.3691, 1.2624], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 5.0935, 0.3957]}, {"pull": [0.5238, 1.2026], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 6.0565, 0.0114]}], "Brundage": [{"pull": [0.2851, 1.4259], "lo": [-0.0, -1.0136, 0.9563], "hi": [-0.0, 4.2287, 0.4405]}, {"pull": [0.019, 1.396], "lo": [-0.0, -0.7859, 0.6745], "hi": [-0.0, 2.8056, 1.03]}, {"pull": [0.1442, 1.4239], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 3.7494, 0.948]}, {"pull": [0.4951, 1.2242], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 6.5997, -0.5913]}], "Sun Valley": [{"pull": [0.5328, 1.3397], "lo": [-0.0, -0.8407, 1.0436], "hi": [-0.0, 6.6388, -0.5971]}, {"pull": [0.3224, 1.252], "lo": [-0.0, -0.9281, 0.9421], "hi": [-0.0, 4.6622, 0.0974]}, {"pull": [0.3715, 1.3095], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 5.918, -0.2007]}, {"pull": [0.5133, 1.2288], "lo": [-0.0, -0.0, -0.0], "hi": [-0.0, 6.7789, -0.5191]}]}

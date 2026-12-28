@@ -107,7 +107,7 @@ def forecast(h, today):
         v, w = ({m: [x[f][i] for x in mem if x[f][i] is not None] for m, mem in per.items()} for f in ("day", "max")); v = {m: x for m, x in v.items() if x}
         if not v: continue
         x = math.sqrt(max(cum[e] - cum[max(0, e - 24)] for e in (24 * i + 6, 24 * i + 12, 24 * i + 18, 24 * i + 24))); k = min(i, 14) / 10
-        allv = sorted(x for y in v.values() for x in y)
+        mean = st.mean(st.mean(q) for q in v.values()); a, b, c = h["top"][0 if i == 0 else min(3, (i + 2) // 3)]
         p = {str(L): round(min(W["cap"][str(L)][min(i, 14)], logistic(W["day"][str(L)], (x, k, x * k))), 3) for L in LEVELS}; before = dict(p)
         z = i <= 9 and aloft(*max(((max(0, e - 24), e) for e in (24 * i + 6, 24 * i + 12, 24 * i + 18, 24 * i + 24)), key=lambda w: sum(liq[w[0]:w[1]])))
         if z:
@@ -116,8 +116,7 @@ def forecast(h, today):
             p["12"] = min(p["12"], p["6"])
         out.append({"d": d, "p": p, "before": before,
                     "raw": {str(L): round(st.mean(sum(a >= L for a in q) / len(q) for q in w.values() if q), 3) for L in LEVELS},
-                    "mean": round(st.mean(st.mean(q) for q in v.values()), 1) + 0.0,
-                    "lo": round(allv[int(.1 * len(allv))], 1) + 0.0, "hi": round(allv[int(.9 * len(allv))], 1) + 0.0,
+                    "mean": round(mean, 1) + 0.0, "hi": round(max(mean, a + b * math.sqrt(mean) + c * mean), 1) + 0.0,      # 1 past day in 10 went above hi, backtest/inches_range.py
                     "models": {MODELS[m]: round(st.mean(q), 1) + 0.0 for m, q in v.items()}})
     spans = [{"from": a, "to": b, "p": round(logistic(W["span"][j], (math.sqrt(cum[24 * b] - cum[24 * a]),)), 3), "normal": h["normal_spans"][j]} for j, (a, b) in enumerate(SPANS)]
     for j, w in enumerate(W7["span"]):

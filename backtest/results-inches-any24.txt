@@ -1,0 +1,106 @@
+29115 forecast days, 3379 with all 31 runs
+
+1. Average inches a day: said, measured, any gain
+                        f     m   any  ratio  any_ratio
+hill       g                                           
+Bogus      today     0.97  1.69  0.86   1.74       0.89
+           days 1-3  1.18  1.71  0.87   1.45       0.74
+           days 4-6  1.07  1.71  0.87   1.60       0.81
+           days 7-9  0.99  1.71  0.87   1.73       0.88
+Brundage   today     1.22  2.03  1.03   1.66       0.84
+           days 1-3  1.45  2.05  1.04   1.41       0.72
+           days 4-6  1.33  2.04  1.03   1.53       0.77
+           days 7-9  1.25  2.03  1.03   1.62       0.82
+Sun Valley today     0.93  1.78  0.93   1.91       1.00
+           days 1-3  1.17  1.78  0.93   1.52       0.79
+           days 4-6  1.07  1.78  0.93   1.66       0.87
+           days 7-9  1.00  1.74  0.91   1.74       0.91
+
+2. When it says..., three hills together [page method]
+  today     0: said 0.0 fell 0.2 any 0.0 (n 1310) | under 1: said 0.5 fell 1.2 any 0.3 (n 707) | 1-2: said 1.5 fell 2.6 any 1.2 (n 328) | 2-3: said 2.5 fell 4.2 any 2.1 (n 206) | 3-4: said 3.4 fell 5.9 any 3.5 (n 139) | 4-6: said 4.8 fell 7.2 any 4.5 (n 162) | 6+: said 7.4 fell 8.9 any 6.7 (n 61)
+  days 1-3  0: said 0.0 fell 0.1 any 0.0 (n 2914) | under 1: said 0.4 fell 0.7 any 0.3 (n 2475) | 1-2: said 1.5 fell 2.2 any 1.0 (n 1307) | 2-3: said 2.5 fell 3.9 any 2.0 (n 771) | 3-4: said 3.5 fell 5.5 any 3.0 (n 473) | 4-6: said 4.8 fell 6.8 any 3.6 (n 576) | 6+: said 7.4 fell 8.6 any 4.3 (n 223)
+  days 4-6  0: said 0.0 fell 0.1 any 0.1 (n 2074) | under 1: said 0.5 fell 0.9 any 0.5 (n 3239) | 1-2: said 1.5 fell 2.5 any 1.3 (n 1619) | 2-3: said 2.4 fell 4.1 any 2.0 (n 835) | 3-4: said 3.4 fell 5.1 any 2.5 (n 513) | 4-6: said 4.7 fell 6.3 any 3.1 (n 372) | 6+: said 7.3 fell 8.0 any 4.4 (n 87)
+  days 7-9  0: said 0.0 fell 0.1 any 0.1 (n 1119) | under 1: said 0.5 fell 1.1 any 0.6 (n 4041) | 1-2: said 1.4 fell 2.6 any 1.3 (n 2097) | 2-3: said 2.4 fell 3.5 any 1.8 (n 903) | 3-4: said 3.4 fell 4.4 any 2.2 (n 373) | 4-6: said 4.6 fell 5.0 any 2.3 (n 175) | 6+: said 6.8 fell 9.0 any 3.8 (n 16)
+
+2. When it says..., three hills together [scaled]
+  today     0: said 0.0 fell 0.2 any 0.0 (n 1228) | under 1: said 0.4 fell 0.9 any 0.3 (n 601) | 1-2: said 1.4 fell 2.0 any 0.7 (n 298) | 2-3: said 2.5 fell 2.9 any 1.3 (n 215) | 3-4: said 3.5 fell 3.8 any 2.1 (n 145) | 4-6: said 4.9 fell 5.7 any 3.1 (n 209) | 6+: said 8.6 fell 7.7 any 5.2 (n 217)
+  days 1-3  0: said 0.0 fell 0.0 any 0.0 (n 2657) | under 1: said 0.5 fell 0.5 any 0.2 (n 2112) | 1-2: said 1.5 fell 1.5 any 0.7 (n 1082) | 2-3: said 2.5 fell 2.4 any 1.1 (n 825) | 3-4: said 3.5 fell 3.6 any 1.9 (n 558) | 4-6: said 4.9 fell 5.1 any 2.6 (n 687) | 6+: said 8.5 fell 7.3 any 3.8 (n 818)
+  days 4-6  0: said 0.0 fell 0.1 any 0.0 (n 1761) | under 1: said 0.5 fell 0.6 any 0.3 (n 2667) | 1-2: said 1.5 fell 1.7 any 0.9 (n 1481) | 2-3: said 2.5 fell 2.8 any 1.4 (n 995) | 3-4: said 3.4 fell 3.9 any 1.9 (n 627) | 4-6: said 4.9 fell 4.8 any 2.4 (n 725) | 6+: said 8.0 fell 6.6 any 3.3 (n 483)
+  days 7-9  0: said 0.0 fell 0.1 any 0.1 (n 881) | under 1: said 0.5 fell 0.8 any 0.5 (n 3038) | 1-2: said 1.5 fell 1.8 any 0.9 (n 2101) | 2-3: said 2.5 fell 3.0 any 1.5 (n 1226) | 3-4: said 3.5 fell 3.4 any 1.8 (n 667) | 4-6: said 4.8 fell 4.0 any 2.0 (n 598) | 6+: said 7.3 fell 5.3 any 2.5 (n 213)
+
+2. When it says..., three hills together [pulled]
+  today     under 1: said 0.5 fell 0.3 any 0.1 (n 1687) | 1-2: said 1.4 fell 1.7 any 0.6 (n 398) | 2-3: said 2.5 fell 2.9 any 1.2 (n 229) | 3-4: said 3.5 fell 3.7 any 2.0 (n 170) | 4-6: said 4.9 fell 5.6 any 3.0 (n 213) | 6+: said 8.1 fell 7.8 any 5.3 (n 216)
+  days 1-3  0: said 0.0 fell 0.1 any 0.0 (n 744) | under 1: said 0.4 fell 0.3 any 0.1 (n 3986) | 1-2: said 1.5 fell 1.5 any 0.7 (n 1231) | 2-3: said 2.5 fell 2.6 any 1.3 (n 849) | 3-4: said 3.5 fell 3.8 any 2.0 (n 588) | 4-6: said 4.9 fell 5.6 any 2.9 (n 695) | 6+: said 8.0 fell 7.6 any 4.0 (n 646)
+  days 4-6  0: said 0.1 fell 0.0 any 0.0 (n 36) | under 1: said 0.5 fell 0.3 any 0.2 (n 4021) | 1-2: said 1.5 fell 1.6 any 0.9 (n 1810) | 2-3: said 2.5 fell 2.8 any 1.4 (n 1098) | 3-4: said 3.5 fell 3.9 any 1.9 (n 674) | 4-6: said 4.9 fell 5.1 any 2.5 (n 727) | 6+: said 7.7 fell 6.9 any 3.5 (n 373)
+  days 7-9  under 1: said 0.7 fell 0.5 any 0.3 (n 2833) | 1-2: said 1.4 fell 1.5 any 0.8 (n 2921) | 2-3: said 2.4 fell 2.9 any 1.4 (n 1560) | 3-4: said 3.4 fell 3.6 any 1.8 (n 765) | 4-6: said 4.8 fell 4.2 any 2.1 (n 537) | 6+: said 7.0 fell 5.7 any 2.5 (n 108)
+
+3 and 5. Squared error cut against the usual snow for the date (95% range); typical miss in inches, on days it said or got 1 in or more
+  all        today     f +44% (+41% to +48%) scale +54% (+49% to +59%) pull +55% (+51% to +60%) | miss f 2.5 scale 2.3 pull 2.2 u 2.9
+  all        days 1-3  f +49% (+45% to +52%) scale +54% (+49% to +58%) pull +56% (+51% to +59%) | miss f 2.3 scale 2.3 pull 2.2 u 2.9
+  all        days 4-6  f +30% (+26% to +33%) scale +36% (+31% to +40%) pull +37% (+32% to +41%) | miss f 2.7 scale 2.6 pull 2.6 u 2.8
+  all        days 7-9  f +11% (+7% to +15%) scale +16% (+10% to +22%) pull +17% (+12% to +22%) | miss f 2.8 scale 2.9 pull 2.8 u 2.8
+  Bogus      today     f +39% (+34% to +43%) scale +47% (+40% to +54%) pull +48% (+41% to +54%) | miss f 2.6 scale 2.5 pull 2.4 u 3.0
+  Bogus      days 1-3  f +42% (+36% to +47%) scale +47% (+41% to +53%) pull +48% (+42% to +54%) | miss f 2.5 scale 2.5 pull 2.4 u 2.9
+  Bogus      days 4-6  f +22% (+17% to +27%) scale +27% (+18% to +34%) pull +27% (+20% to +34%) | miss f 2.8 scale 2.8 pull 2.7 u 2.9
+  Bogus      days 7-9  f +9% (+4% to +15%) scale +14% (+5% to +22%) pull +14% (+7% to +21%) | miss f 2.9 scale 2.9 pull 2.9 u 2.8
+  Brundage   today     f +47% (+42% to +52%) scale +58% (+51% to +65%) pull +59% (+51% to +66%) | miss f 2.4 scale 2.1 pull 2.0 u 2.7
+  Brundage   days 1-3  f +50% (+44% to +55%) scale +57% (+51% to +65%) pull +58% (+51% to +65%) | miss f 2.2 scale 2.1 pull 2.1 u 2.7
+  Brundage   days 4-6  f +31% (+26% to +36%) scale +39% (+32% to +47%) pull +39% (+32% to +47%) | miss f 2.5 scale 2.4 pull 2.4 u 2.7
+  Brundage   days 7-9  f +10% (+5% to +14%) scale +16% (+8% to +23%) pull +16% (+9% to +23%) | miss f 2.7 scale 2.7 pull 2.7 u 2.7
+  Sun Valley today     f +48% (+42% to +53%) scale +56% (+50% to +62%) pull +59% (+54% to +64%) | miss f 2.7 scale 2.5 pull 2.2 u 3.1
+  Sun Valley days 1-3  f +55% (+50% to +59%) scale +56% (+49% to +63%) pull +61% (+56% to +66%) | miss f 2.4 scale 2.4 pull 2.2 u 3.0
+  Sun Valley days 4-6  f +36% (+31% to +41%) scale +41% (+35% to +46%) pull +43% (+38% to +49%) | miss f 2.8 scale 2.7 pull 2.6 u 3.0
+  Sun Valley days 7-9  f +14% (+11% to +17%) scale +18% (+13% to +23%) pull +20% (+17% to +24%) | miss f 3.0 scale 3.0 pull 2.9 u 2.9
+  against the page method:
+  all        today     scale +17% (+12% to +21%) pull +19% (+16% to +23%)
+  all        days 1-3  scale +9% (+5% to +14%) pull +13% (+11% to +15%)
+  all        days 4-6  scale +9% (+6% to +12%) pull +10% (+8% to +13%)
+  all        days 7-9  scale +6% (+2% to +9%) pull +7% (+4% to +9%)
+  Bogus      today     scale +13% (+8% to +19%) pull +14% (+11% to +19%)
+  Bogus      days 1-3  scale +9% (+4% to +14%) pull +10% (+7% to +14%)
+  Bogus      days 4-6  scale +6% (+2% to +10%) pull +7% (+4% to +9%)
+  Bogus      days 7-9  scale +5% (+0% to +10%) pull +6% (+2% to +9%)
+  Brundage   today     scale +21% (+15% to +29%) pull +22% (+15% to +31%)
+  Brundage   days 1-3  scale +16% (+10% to +22%) pull +16% (+11% to +22%)
+  Brundage   days 4-6  scale +12% (+8% to +18%) pull +12% (+8% to +18%)
+  Brundage   days 7-9  scale +6% (+2% to +11%) pull +7% (+4% to +10%)
+  Sun Valley today     scale +16% (+9% to +23%) pull +22% (+19% to +25%)
+  Sun Valley days 1-3  scale +2% (-14% to +18%) pull +14% (+9% to +19%)
+  Sun Valley days 4-6  scale +8% (+4% to +12%) pull +12% (+10% to +14%)
+  Sun Valley days 7-9  scale +5% (+1% to +10%) pull +7% (+4% to +10%)
+
+4. Likely range, days the runs average 1 in or more: fell above it, below it (10% each if right)
+  all        today     n  116  above 49%  below 13%   average range 2.3 to 4.7, fell 5.6
+  all        days 1-3  n  452  above 32%  below 17%   average range 1.5 to 4.4, fell 3.8
+  all        days 4-6  n  498  above 28%  below 11%   average range 0.9 to 5.0, fell 3.7
+  all        days 7-9  n  341  above 25%  below 5%   average range 0.4 to 5.2, fell 3.3
+  Bogus      today     n   38  above 50%  below 13%   average range 2.1 to 4.2, fell 4.8
+  Bogus      days 1-3  n  144  above 31%  below 20%   average range 1.5 to 4.2, fell 3.6
+  Bogus      days 4-6  n  164  above 28%  below 13%   average range 0.8 to 4.7, fell 3.5
+  Bogus      days 7-9  n  104  above 26%  below 6%   average range 0.4 to 4.8, fell 3.1
+  Brundage   today     n   48  above 52%  below 19%   average range 2.2 to 4.2, fell 5.4
+  Brundage   days 1-3  n  178  above 33%  below 21%   average range 1.6 to 4.2, fell 3.7
+  Brundage   days 4-6  n  189  above 30%  below 15%   average range 1.0 to 4.8, fell 3.6
+  Brundage   days 7-9  n  135  above 24%  below 6%   average range 0.5 to 5.1, fell 3.4
+  Sun Valley today     n   30  above 43%  below 3%   average range 2.8 to 6.0, fell 6.9
+  Sun Valley days 1-3  n  130  above 31%  below 8%   average range 1.5 to 4.8, fell 4.1
+  Sun Valley days 4-6  n  145  above 26%  below 3%   average range 0.8 to 5.7, fell 4.0
+  Sun Valley days 7-9  n  102  above 25%  below 2%   average range 0.3 to 5.8, fell 3.4
+
+6. Same, with the pull line applied to the range (fit on the other winters' 31-run averages)
+  all        today     n  156  above 26%  below 29%   average said 4.3, range 2.9 to 5.8, fell 4.5
+  all        days 1-3  n  521  above 20%  below 25%   average said 3.3, range 1.8 to 4.9, fell 3.4
+  all        days 4-6  n  594  above 19%  below 18%   average said 3.2, range 1.1 to 5.8, fell 3.3
+  all        days 7-9  n  502  above 21%  below 34%   average said 2.5, range 0.9 to 4.9, fell 2.7
+  Bogus      today     n   51  above 24%  below 27%   average said 3.8, range 2.6 to 5.2, fell 4.0
+  Bogus      days 1-3  n  169  above 24%  below 28%   average said 3.0, range 1.7 to 4.5, fell 3.3
+  Bogus      days 4-6  n  188  above 19%  below 22%   average said 3.1, range 1.1 to 5.5, fell 3.2
+  Bogus      days 7-9  n  149  above 23%  below 23%   average said 2.5, range 0.7 to 4.9, fell 2.7
+  Brundage   today     n   58  above 24%  below 34%   average said 4.6, range 3.2 to 6.0, fell 4.6
+  Brundage   days 1-3  n  201  above 20%  below 29%   average said 3.3, range 1.9 to 4.8, fell 3.4
+  Brundage   days 4-6  n  216  above 20%  below 18%   average said 3.3, range 1.2 to 5.7, fell 3.3
+  Brundage   days 7-9  n  218  above 18%  below 47%   average said 2.5, range 1.1 to 4.4, fell 2.6
+  Sun Valley today     n   47  above 32%  below 26%   average said 4.6, range 3.0 to 6.2, fell 4.9
+  Sun Valley days 1-3  n  151  above 17%  below 16%   average said 3.5, range 1.9 to 5.5, fell 3.7
+  Sun Valley days 4-6  n  190  above 17%  below 14%   average said 3.3, range 1.1 to 6.2, fell 3.4
+  Sun Valley days 7-9  n  135  above 22%  below 23%   average said 2.7, range 0.7 to 5.7, fell 2.8

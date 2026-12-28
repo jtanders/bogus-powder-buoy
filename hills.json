@@ -11,6 +11,7 @@
     "tz": "America/Boise",
     "snotel": "978:ID:SNTL",
     "snotel_ft": 6370,
+    "top": [[0, 0.3766, 2.0011], [0, 0.305, 2.3346], [0, 1.8625, 1.5966], [0, 3.0543, 0.7594]],
     "powder_in": 6,
     "fluff": [
       [15, 7.6],
@@ -83,6 +84,7 @@
     "tz": "America/Boise",
     "snotel": "370:ID:SNTL",
     "snotel_ft": 6280,
+    "top": [[0, 0.344, 1.9505], [0, 0.9856, 1.6826], [0, 1.363, 1.7659], [0, 2.7386, 0.6893]],
     "powder_in": 6,
     "fluff": [
       [15, 8.0],
@@ -163,6 +165,7 @@
       "short": "Galena",
       "where": "Galena Summit station, about 21 miles northwest of Baldy"
     },
+    "top": [[0, 2.2394, 0.8889], [0, 2.7897, 0.6221], [0, 2.5798, 1.1955], [0, 3.4695, 0.4411]],
     "powder_in": 6,
     "fluff": [
       [15, 9.1],

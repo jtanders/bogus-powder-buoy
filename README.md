@@ -48,7 +48,9 @@ How much it beats "normal for winter" for 6 inches (0 = no better, 100% = perfec
 One line under the chart gives the chance of at least one powder day in days 4 to 10, next to normal. It replaced three big numbers (next 3 days, days 4 to 10, days 11 to 16) on December 26, 2026. Those had their own rule, separate from the bars, so the 3-day number could come out lower than a single day inside it. The line is hidden if that ever happens to it.
 
 ## Odds or Inches
-The chart opens on the odds. The Inches button shows the models' average inches for each calendar day, with the 90th percentile of the model runs as the faded part. The two can favor different days, because the odds count any 24 hours ending that day. The page says so when they do.
+The chart opens on the odds. The Inches button shows the models' average inches for each calendar day, with a faded part that 1 day in 10 should top. Red is the best powder day in both views. The two can favor different days, because the odds count any 24 hours ending that day. The page says so when they do.
+
+Tested on six winters with NOAA's ensemble, one of the page's five models (`backtest/inches.py`, `inches_range.py`): the average inches came out close to what fell, and beat guessing the usual snow for the date by 46% on days 1 to 3, 27% on days 4 to 6 and 9% on days 7 to 9. The plain spread of the model runs was too narrow (topped 1 day in 4 or 5), so the faded part comes from what fell in past winters instead: topped 10 to 11% of the time at every range. Days past 9 borrow the days 7 to 9 numbers and aren't tested.
 
 ## Change since yesterday
 Arrows compare the odds now with the first forecast saved the day before, and skip changes under 3 points. They only show when both were made the same way (same rule, station, scaling and models answering), so a change in method never looks like a change in the weather.

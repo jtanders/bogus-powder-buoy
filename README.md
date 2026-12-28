@@ -1,6 +1,6 @@
 # The Bogus Buoy
 
-A web page that gives the odds of a powder day (6 inches or more in any 24 hours) at Bogus Basin, Brundage Mountain and Sun Valley over the next 16 days, with a scorecard that grades its own calls. The name is a joke: it uses weather models, not buoys. Live at https://tucker-bd.github.io/bogus-powder-buoy/ (Bogus) and https://tucker-bd.github.io/bogus-powder-buoy/brundage.html (Brundage) and https://tucker-bd.github.io/bogus-powder-buoy/sunvalley.html (Sun Valley). Not run by or connected with the resorts or The Powder Buoy.
+A web page that gives the odds of a powder day (6 inches or more in any 24 hours) at Bogus Basin, Brundage Mountain and Sun Valley over the next 16 days, with a scorecard that grades its own calls. The name is a joke: it uses weather models, not buoys. Live at https://jtanders.github.io/bogus-powder-buoy/ (Bogus) and https://jtanders.github.io/bogus-powder-buoy/brundage.html (Brundage) and https://jtanders.github.io/bogus-powder-buoy/sunvalley.html (Sun Valley). Not run by or connected with the resorts or The Powder Buoy.
 
 Open `index.html`, `brundage.html` or `sunvalley.html` in any browser. Each page is one self-contained file, so it can also be emailed.
 

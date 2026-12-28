@@ -1,0 +1,72 @@
+1. Separate real storms of 6 in or more, all winters: the credited day has the most snow of the three days around it
+  Bogus      ends 177 of 278 (64%) middle 192 of 274 (70%)
+  Brundage   ends 173 of 287 (60%) middle 219 of 286 (77%)
+  Sun Valley ends 156 of 267 (58%) middle 219 of 264 (83%)
+  all        ends 61% middle 76%
+
+2. Error cut, and middle minus ends (95% range)
+  3 in: normal day ends 26.5% middle 26.6% midnight 13.6%
+    all        days 0-9  ends +36.5% middle +35.8% midnight +26.3% | middle - ends -0.7% (-1.9% to +0.7%)
+    all        today     ends +50.7% middle +57.3% midnight +49.3% | middle - ends +6.6% (+3.1% to +10.1%)
+    all        days 1-3  ends +51.2% middle +49.2% midnight +40.6% | middle - ends -2.0% (-3.2% to -0.6%)
+    all        days 4-6  ends +35.5% middle +33.8% midnight +22.8% | middle - ends -1.8% (-3.0% to -0.5%)
+    all        days 7-9  ends +17.8% middle +16.8% midnight +7.7% | middle - ends -1.0% (-3.3% to +1.7%)
+    Bogus      days 0-9  ends +37.9% middle +38.7% midnight +25.9% | middle - ends +0.8% (-2.3% to +3.9%)
+    Brundage   days 0-9  ends +33.3% middle +31.8% midnight +23.1% | middle - ends -1.5% (-2.9% to +0.1%)
+    Sun Valley days 0-9  ends +38.6% middle +37.4% midnight +30.4% | middle - ends -1.2% (-3.3% to +1.2%)
+  6 in: normal day ends 12.2% middle 12.1% midnight 5.1%
+    all        days 0-9  ends +25.2% middle +24.0% midnight +15.6% | middle - ends -1.2% (-3.4% to +2.5%)
+    all        today     ends +38.6% middle +43.6% midnight +36.1% | middle - ends +5.0% (+3.1% to +6.9%)
+    all        days 1-3  ends +37.7% middle +35.0% midnight +25.7% | middle - ends -2.8% (-5.3% to +0.8%)
+    all        days 4-6  ends +23.1% middle +21.4% midnight +11.0% | middle - ends -1.7% (-4.8% to +3.6%)
+    all        days 7-9  ends +10.4% middle +9.0% midnight +3.3% | middle - ends -1.4% (-4.3% to +2.2%)
+    Bogus      days 0-9  ends +23.5% middle +23.9% midnight +14.5% | middle - ends +0.4% (-1.5% to +2.9%)
+    Brundage   days 0-9  ends +23.2% middle +21.3% midnight +12.5% | middle - ends -1.9% (-5.8% to +3.8%)
+    Sun Valley days 0-9  ends +29.2% middle +27.0% midnight +20.0% | middle - ends -2.2% (-6.4% to +2.6%)
+  12 in: normal day ends 2.0% middle 1.8% midnight 0.7%
+    all        days 0-9  ends +5.5% middle +3.7% midnight +2.6% | middle - ends -1.7% (-3.1% to +0.2%)
+    all        today     ends +7.1% middle +7.7% midnight +5.5% | middle - ends +0.6% (-4.0% to +5.2%)
+    all        days 1-3  ends +8.8% middle +6.7% midnight +3.2% | middle - ends -2.1% (-3.9% to +1.5%)
+    all        days 4-6  ends +3.9% middle +2.0% midnight +2.4% | middle - ends -1.9% (-4.0% to +1.2%)
+    all        days 7-9  ends +3.0% middle +0.9% midnight +1.3% | middle - ends -2.0% (-3.9% to -0.1%)
+    Bogus      days 0-9  ends +3.1% middle +1.9% midnight +0.4% | middle - ends -1.2% (-3.9% to +2.6%)
+    Brundage   days 0-9  ends +6.0% middle +5.0% midnight +3.2% | middle - ends -1.1% (-1.7% to +0.8%)
+    Sun Valley days 0-9  ends +8.3% middle +4.7% midnight +6.6% | middle - ends -3.6% (-8.7% to +5.1%)
+
+3. 6 in, said vs happened (days 0-9)
+  ends   all        3% -> 3% (n 18978) | 16% -> 17% (n 5312) | 32% -> 32% (n 2191) | 47% -> 47% (n 1150) | 62% -> 61% (n 649) | 81% -> 68% (n 621)
+  ends   Bogus      3% -> 3% (n 6455) | 16% -> 18% (n 1749) | 32% -> 32% (n 782) | 47% -> 47% (n 400) | 62% -> 60% (n 179) | 79% -> 63% (n 139)
+  ends   Brundage   3% -> 3% (n 5930) | 16% -> 17% (n 2017) | 31% -> 33% (n 893) | 47% -> 45% (n 416) | 62% -> 60% (n 237) | 79% -> 65% (n 191)
+  ends   Sun Valley 3% -> 3% (n 6593) | 16% -> 17% (n 1546) | 32% -> 32% (n 516) | 47% -> 48% (n 334) | 62% -> 61% (n 233) | 84% -> 72% (n 291)
+  middle all        3% -> 3% (n 18778) | 16% -> 17% (n 5559) | 32% -> 31% (n 2276) | 47% -> 46% (n 1123) | 62% -> 57% (n 573) | 82% -> 70% (n 592)
+  middle Bogus      3% -> 3% (n 6353) | 16% -> 18% (n 1759) | 32% -> 32% (n 830) | 47% -> 45% (n 418) | 62% -> 60% (n 179) | 80% -> 66% (n 165)
+  middle Brundage   3% -> 3% (n 5953) | 16% -> 18% (n 2132) | 31% -> 32% (n 863) | 47% -> 45% (n 377) | 62% -> 57% (n 205) | 79% -> 68% (n 154)
+  middle Sun Valley 3% -> 3% (n 6472) | 16% -> 16% (n 1668) | 31% -> 29% (n 583) | 47% -> 51% (n 328) | 62% -> 56% (n 189) | 84% -> 74% (n 273)
+
+4. Best-odds day against most-inches day, forecasts whose best odds are 15% or more
+  all       ends      n 1991  same day 54%, one day late 28%, one day early 3%, further apart 15%;  when different, the inches differ by 1.0 in (middle case)
+  all       middle    n 2007  same day 72%, one day late 6%, one day early 7%, further apart 16%;  when different, the inches differ by 0.5 in (middle case)
+  all       midnight  n 1255  same day 86%, one day late 3%, one day early 2%, further apart 9%;  when different, the inches differ by 0.4 in (middle case)
+  Bogus     ends      n  650  same day 49%, one day late 26%, one day early 3%, further apart 21%;  when different, the inches differ by 1.0 in (middle case)
+  Bogus     middle    n  664  same day 61%, one day late 10%, one day early 6%, further apart 22%;  when different, the inches differ by 0.6 in (middle case)
+  Bogus     midnight  n  409  same day 78%, one day late 5%, one day early 3%, further apart 14%;  when different, the inches differ by 0.5 in (middle case)
+  Brundage  ends      n  731  same day 52%, one day late 31%, one day early 2%, further apart 14%;  when different, the inches differ by 1.1 in (middle case)
+  Brundage  middle    n  744  same day 78%, one day late 3%, one day early 6%, further apart 13%;  when different, the inches differ by 0.5 in (middle case)
+  Brundage  midnight  n  429  same day 88%, one day late 3%, one day early 2%, further apart 6%;  when different, the inches differ by 0.4 in (middle case)
+  Sun Valleyends      n  610  same day 61%, one day late 27%, one day early 3%, further apart 10%;  when different, the inches differ by 1.0 in (middle case)
+  Sun Valleymiddle    n  599  same day 76%, one day late 4%, one day early 8%, further apart 12%;  when different, the inches differ by 0.5 in (middle case)
+  Sun Valleymidnight  n  417  same day 91%, one day late 2%, one day early 1%, further apart 6%;  when different, the inches differ by 0.3 in (middle case)
+
+5. Bold calls, middle
+  3 in today: 150 boldest said 98%, happened 99%
+  3 in days 1-3: 150 boldest said 98%, happened 95%
+  3 in days 4-6: 150 boldest said 94%, happened 91%
+  3 in days 7-9: 150 boldest said 83%, happened 67%
+  6 in today: 150 boldest said 83%, happened 75%
+  6 in days 1-3: 150 boldest said 89%, happened 70%
+  6 in days 4-6: 150 boldest said 76%, happened 67%
+  6 in days 7-9: 150 boldest said 59%, happened 50%
+  12 in today: 150 boldest said 20%, happened 16%
+  12 in days 1-3: 150 boldest said 30%, happened 19%
+  12 in days 4-6: 150 boldest said 18%, happened 11%
+  12 in days 7-9: 150 boldest said 12%, happened 7%

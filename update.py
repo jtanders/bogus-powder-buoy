@@ -2,7 +2,7 @@
 Standard library only. Run: python3 update.py"""
 import datetime as dt, functools, hashlib, html, json, math, pathlib, re, statistics as st, sys, urllib.request, time
 from zoneinfo import ZoneInfo
-import snow24, verify
+import baldy, snow24, verify
 
 ROOT = pathlib.Path(__file__).parent
 MODELS = {"gfs05": "GFS (US)", "ncep_aigefs025": "AIGEFS (US AI)", "ecmwf_ifs025": "ECMWF (Europe)", "ecmwf_aifs025": "AIFS (Europe's AI)", "gem_global": "GEM (Canada)"}
@@ -66,25 +66,79 @@ def upper_temp(h):
         if v: out[t] = st.mean(v)
     return out
 
-def forecast(h, today):
+LAPSE = (2557 - baldy.BASE_M) * .0065        # C warmer at the base than where the forecast is read
+
+def flows(h, today):
+    """Sun Valley (Beta): each forecast day's wind near 10,000 ft (700 mb) while it snows, and the station weights that go with it. Past day 10 it's too far out, so the no-direction mix."""
+    q = f"https://ensemble-api.open-meteo.com/v1/ensemble?latitude={h['lat']}&longitude={h['lon']}&elevation={h['elev_m']}"; end = f"&models=gfs05&forecast_days=16&timezone={h['tz']}"
+    P = get(q + "&hourly=precipitation,temperature_2m" + end)["hourly"]; rows = {}      # the same request forecast() makes, so it's only sent once
+    try: W = get(q + "&hourly=wind_speed_700hPa,wind_direction_700hPa" + end)["hourly"]
+    except RuntimeError as e: print("wind aloft:", e, file=sys.stderr); W = {}
+    keys = [k for k in P if k.startswith("precipitation")]; at = {t: i for i, t in enumerate(W.get("time", []))}
+    for i, t in enumerate(P["time"]):
+        for k in keys:
+            j = at.get(t); s, d = (None if j is None or a not in W else W[a][j] for a in (k.replace("precipitation", n) for n in ("wind_speed_700hPa", "wind_direction_700hPa")))
+            rows.setdefault(t[:10], []).append((s, d, P[k][i]))
+    out = {}
+    for n in range(16):
+        d = (today + dt.timedelta(n)).isoformat(); v = rows.get(d, []); w = baldy.wind(v) if n <= 9 else None; f = baldy.flow(w[1] if w else None)
+        out[d] = {"flow": f, "wind": [round(w[0] / 1.609344), round(w[1]) % 360] if w else None, "w": {s: round(x, 3) for s, x in baldy.weights(f).items()}}
+    return out
+
+def past_flows(h, today, y):
+    """{date: mix} for this winter's days, from the wind on record. Saved in log/, so a day's snow doesn't change later and each run only asks for the last few days."""
+    f = ROOT / "log" / f"{h['slug']}-wind.json"; log = verify.load(f); days = [(dt.date(y, 10, 30) + dt.timedelta(n)) for n in range((today - dt.date(y, 10, 30)).days + 1)]; ask = [d for d in days if d.isoformat() not in log or (today - d).days <= 2]
+    if ask:
+        try:
+            r = get(f"https://historical-forecast-api.open-meteo.com/v1/forecast?latitude={h['lat']}&longitude={h['lon']}&start_date={ask[0]}&end_date={today}&hourly=precipitation,wind_speed_700hPa,wind_direction_700hPa&models=gfs_seamless&timezone=Etc%2FGMT%2B8")["hourly"]; q = {}
+            for t, p, s, d in zip(r["time"], r["precipitation"], r["wind_speed_700hPa"], r["wind_direction_700hPa"]): q.setdefault(t[:10], []).append((s, d, p))
+            for d, v in q.items():
+                w = baldy.wind(v)
+                if w: log[d] = [round(w[0] / 1.609344), round(w[1]) % 360]
+            verify.dump(f, log)
+        except RuntimeError as e: print("past wind:", e, file=sys.stderr)
+    return {dt.date.fromisoformat(d): baldy.flow(v[1]) for d, v in log.items()}
+
+def five(h, today):
+    """The five stations: this winter's estimated snow on upper Baldy, the biggest spells, and how each station is doing now."""
+    y = today.year if today.month >= 10 else today.year - 1; begin = max(dt.date(y, 10, 1), min(today, dt.date(y, 10, 30)))
+    u = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=" + ",".join(f"{s}:ID:SNTL" for s in baldy.STATIONS)
+    hr = {q["stationTriplet"].split(":")[0]: q["data"] for q in get(f"{u}&elements=WTEQ,SNWD,TOBS&duration=HOURLY&beginDate={begin}%2000:00&endDate={today}%2023:00")}
+    day = {q["stationTriplet"].split(":")[0]: q["data"] for q in get(f"{u}&elements=WTEQ,SNWD&duration=DAILY&beginDate={begin}&endDate={today}")}
+    S = {s: baldy.smooth(hr[s], day.get(s) or []) for s in baldy.STATIONS if hr.get(s)}; F = past_flows(h, today, y); g = baldy.gains(S, F)
+    if not g: raise ValueError("no station readings")
+    end = max(g); best = snow24.by_day(g); snow = [{"d": d.isoformat(), "depth": None, "new": v} for d, v in sorted(best.items()) if end >= dt.datetime(d.year, d.month, d.day, 23)]
+    H = dt.timedelta(hours=24); spells = [{"a": (t - H).isoformat(), "b": t.isoformat(), "in": v} for t, v in snow24.storms({t: v for t, v in g.items() if t >= dt.datetime(y, 11, 1)}, 2)]
+    now = [dict(baldy.now_at(S.get(s), end), id=s, name=n, ft=ft) for s, (n, ft) in baldy.STATIONS.items()]; T0 = baldy.mean_temp(S, end)
+    b = baldy.base_gain(S, end) if "895" in S else None
+    return snow, spells, {"at": end.isoformat(), "stations": now, "upper": g[end], "base": None if b is None else round(b, 1), "ratio": baldy.ratio(T0) if T0 is not None else None}
+
+def forecast(h, today, beta=None):
     """Odds come from rules tested in backtest/: average water across the models, scaled to the station, plus temperature aloft -> chance of 3, 6, 12 in.
     Days 0-9 for 3 and 6 in use water and temperature (temp_rule.py). The rest, or everything if the temperature is missing, uses water alone (odds.py).
-    "raw" is the plain share of model runs that get there, kept for grading only."""
-    days = [(today + dt.timedelta(n)).isoformat() for n in range(16)]; per, water, liquid = {}, {}, {}; wet = h["wet"]; W = h["odds"]
+    "raw" is the plain share of model runs that get there, kept for grading only.
+    beta (Sun Valley (Beta) only): from flows(). Its storm direction adjusts each day's water, and "base" is added for the bottom of the mountain."""
+    days = [(today + dt.timedelta(n)).isoformat() for n in range(16)]; per, water, liquid = {}, {}, {}; wet = h["wet"]; W = h["odds"]; mix = h.get("mix") or {}; turnf = {d: mix["factor"][x["flow"]] for d, x in (beta or {}).items()}; low = {}
     for m in MODELS:
         try:
             H = get(f"https://ensemble-api.open-meteo.com/v1/ensemble?latitude={h['lat']}&longitude={h['lon']}&elevation={h['elev_m']}"
                     f"&hourly=precipitation,temperature_2m&models={m}&forecast_days=16&timezone={h['tz']}")["hourly"]
         except RuntimeError as e: print("forecast:", e, file=sys.stderr); continue
         mem = []; idx = {}; wsum, wall, wn = [0.0] * len(H["time"]), [0.0] * len(H["time"]), [0] * len(H["time"])
+        scale = [wet[m] * turnf.get(hr[:10], 1) for hr in H["time"]]
         for i, hr in enumerate(H["time"]): idx.setdefault(hr[:10], []).append(i)
         for k in H:
             if not k.startswith("precipitation"): continue
             t = H.get(k.replace("precipitation", "temperature_2m")); tot, n, cum = {}, {}, [0.0]
             for i, (hr, p) in enumerate(zip(H["time"], H[k])):
-                miss = p is None or not t or t[i] is None; s = 0 if miss else snowfall(h, p * wet[m], t[i]); cum.append(cum[-1] + s)
+                miss = p is None or not t or t[i] is None; s = 0 if miss else snowfall(h, p * scale[i], t[i]); cum.append(cum[-1] + s)
                 if not miss:
-                    d = hr[:10]; tot[d] = tot.get(d, 0) + s; n[d] = n.get(d, 0) + 1; wsum[i] += p * wet[m] / 25.4 * frozen(t[i]); wall[i] += p * wet[m] / 25.4; wn[i] += 1
+                    d = hr[:10]; tot[d] = tot.get(d, 0) + s; n[d] = n.get(d, 0) + 1; wsum[i] += p * scale[i] / 25.4 * frozen(t[i]); wall[i] += p * scale[i] / 25.4; wn[i] += 1
+            if mix:
+                b = {}
+                for i, (hr, p) in enumerate(zip(H["time"], H[k])):
+                    if p is not None and t and t[i] is not None: b[hr[:10]] = b.get(hr[:10], 0) + snowfall(h, p * wet[m] * mix["base"], t[i] + LAPSE)
+                for d, v in b.items(): low.setdefault(d, {}).setdefault(m, []).append(v)
             good = [d in idx and n.get(d, 0) >= 20 for d in days]
             def peak(d):                               # most in any 24 hours ending that day
                 return max(cum[e] - cum[max(0, e - 24)] for e in range(idx[d][0] + 1, idx[d][-1] + 2))
@@ -117,6 +171,7 @@ def forecast(h, today):
         out.append({"d": d, "p": p, "before": before,
                     "raw": {str(L): round(st.mean(sum(a >= L for a in q) / len(q) for q in w.values() if q), 3) for L in LEVELS},
                     "mean": round(mean, 1) + 0.0, "hi": round(max(mean, a + b * math.sqrt(mean) + c * mean), 1) + 0.0,      # 1 past day in 10 went above hi, backtest/inches_range.py
+                    **({"base": round(st.mean(st.mean(q) for q in low[d].values()), 1) + 0.0} if d in low else {}),
                     "models": {MODELS[m]: round(st.mean(q), 1) + 0.0 for m, q in v.items()}})
     spans = [{"from": a, "to": b, "p": round(logistic(W["span"][j], (math.sqrt(cum[24 * b] - cum[24 * a]),)), 3), "normal": h["normal_spans"][j]} for j, (a, b) in enumerate(SPANS)]
     for j, w in enumerate(W7["span"]):
@@ -327,20 +382,23 @@ def main():
             try: return fn()
             except Exception as e:
                 print(f"{h['slug']} {name}: {e!r}", file=sys.stderr); D["missing"].append(name); return empty
-        snow, spells = part("snow station", lambda: station(h, today), ([], [])); old = None
+        if h.get("mix"):
+            q = part("snow stations", lambda: five(h, today)); snow, spells = q[:2] if q else ([], []); D["beta"] = {"now": q[2] if q else None, "days": part("storm direction", lambda: flows(h, today)) or {}}
+        else: snow, spells = part("snow station", lambda: station(h, today), ([], []))
+        old = None
         if not snow: snow, old = last_station(ROOT / page_of(i, h), today)
         if h.get("second"):                                   # a second station, shown beside the first. The odds and grades stay on the first
             q = part(h["second"]["name"] + " snow station", lambda: station(h["second"], today))
             D["second"] = {"snow": q[0][-45:], "powder": sum(s["in"] >= h["powder_in"] for s in q[1])} if q else None
-        D["fc"] = part("forecast models", lambda: forecast(h, today))
+        D["fc"] = part("forecast models", lambda: forecast(h, today, (D.get("beta") or {}).get("days")))
         if not D["fc"]: print(h["slug"], "no forecast, page left as it was", file=sys.stderr); continue
-        D["nws"] = part("National Weather Service", lambda: nws(h))
+        resort = h.get("resort_as", h["slug"]); D["nws"] = part("National Weather Service", lambda: nws(h))
         D["noaa"] = part("NOAA outlook", lambda: noaa(today))
-        D["resort"] = part("resort snow report", lambda: verify.seen(h["slug"], resort_parse(h["slug"], get(h["report"], raw=True), today), dt.datetime.now(ZoneInfo(h["tz"]))))
+        D["resort"] = part("resort snow report", lambda: verify.seen(resort, resort_parse(resort, get(h["report"], raw=True), today), dt.datetime.now(ZoneInfo(h["tz"]))))
         hi = part("HRRR", lambda: hrrr(h, today)); D["spread"] = spread(D["fc"], D["nws"], hi, today)
         D["was"] = verify.yesterday(h, today, D["fc"])
         D["score"] = score(h, today, D["fc"], snow); verify.keep(h, today, D, snow); D["grade"] = part("grades", lambda: verify.grade(h["slug"])); D["trust"] = part("grades", lambda: verify.trust(h["slug"])); D["snow"] = snow[-45:]
-        D["versus"] = part("resort log", lambda: verify.versus(h["slug"]), [])
+        D["versus"] = part("resort log", lambda: verify.versus(h["slug"], resort), [])
         D["season"] = {"powder": sum(s["in"] >= h["powder_in"] for s in spells), "spells": spells[:6]} if not old else old
         D["line"] = today_line(h, i, dt.datetime.now(ZoneInfo(h["tz"])), D, ROOT / page_of(i, h))
         try: D["heads"] = headlines(i, today)
@@ -348,7 +406,7 @@ def main():
         D["built"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
         D["hills"] = [{"name": x["name"], "url": "./" if j == 0 else page_of(j, x), "here": x is h} for j, x in enumerate(hills)]
         blob = json.dumps(D, separators=(",", ":")).replace("<", "\\u003c")
-        page = tpl.replace("__HILL__", h["name"]).replace("__SHORT__", h["short"]).replace("__SNOWIEST__", h["snowiest"]).replace("__REPORT__", h["report"]).replace("__WINTERS__", str(h["winters"])).replace("__FEET__", f"{h['snotel_ft']:,}").replace("__STATION__", h["station"].split(" station")[0]).replace("/*DATA*/null", blob)
+        page = tpl.replace("__RESORT__", h["name"].removesuffix(" (Beta)")).replace("__HILL__", h["name"]).replace("__SHORT__", h["short"]).replace("__SNOWIEST__", h["snowiest"]).replace("__REPORT__", h["report"]).replace("__WINTERS__", str(h["winters"])).replace("__FEET__", f"{h['snotel_ft']:,}").replace("__STATION__", h["station"].split(" station")[0]).replace("/*DATA*/null", blob)
         (ROOT / page_of(i, h)).write_text(page); ok = True; print(h["slug"], "ok", "missing:", D["missing"] or "none")
     sys.exit(0 if ok else 1)
 

@@ -38,6 +38,6 @@ def join():
             for s in new: new[s]["cap"][str(L)] += [c] * (z - a + 1)
     for s in O: O[s]["temp"] = new[s]
     (ROOT / "odds.json").write_text(json.dumps(O, indent=1) + "\n"); H = json.loads((ROOT / "hills.json").read_text())
-    for h in H: q = O[h["snotel"].split(":")[0]]; h["odds"] = {k: q[k] for k in ("day", "span", "cap", "temp")}
+    for h in (h for h in H if not h.get("mix")): q = O[h["snotel"].split(":")[0]]; h["odds"] = {k: q[k] for k in ("day", "span", "cap", "temp")}
     t = re.sub(r"\[\s+([-\d., \n]+?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m[1]) + "]", json.dumps(H, indent=2, ensure_ascii=False)); json.loads(t); (ROOT / "hills.json").write_text(t + "\n")
 if __name__ == "__main__": join() if sys.argv[1:] == ["join"] else main()

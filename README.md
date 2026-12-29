@@ -114,6 +114,16 @@ No USDA station sits on Baldy. Dollarhide Summit replaced Hyndman (7,590 ft, 6.9
 - Dollarhide's odds, unchanged, held up at Galena over six winters (`backtest/second_station.py`, `results-second-station.txt`). For 6 inches they cut the error 46% on days 1 to 3 and 32% on days 4 to 6. A rule fit to Galena itself did about the same (48% and 32%), so it doesn't need its own.
 - If Galena doesn't answer, its column drops out and the odds aren't affected.
 
+## Sun Valley (Beta)
+A second Sun Valley page, added at the owner's request to try a different way of measuring. The first Sun Valley page is unchanged. The code is in `baldy.py`, the test in `backtest/baldy_beta.py` (results in `results-baldy-beta.txt`), and the checks in `test_baldy.py`.
+- **Stations.** Dollarhide (450), Lost-Wood Divide (601), Hyndman (537), Galena Summit (490) and Chocolate Gulch (895). The share each one gets depends on the wind near 10,000 feet (700 mb) while it's snowing: southwest (160 to 235°), Pacific northwest (236 to 330°), north (331 to 60°), or everyday shares when it's none of those, there's no wind reading, or the day is past day 10. Chocolate Gulch is raised 30 to 35% because it sits in the lee of the Smoky Mountains. If a station doesn't answer, its share goes to the others. The shares are the owner's.
+- **New snow** is 70% the station's water times 9 to 15 inches of snow per inch (by temperature at Lost-Wood and Dollarhide) and 30% its change in depth. Both have to rise, so rain and gauge wobble don't count. This is fresh snow, so it reads higher than the settled depth the other pages use. Powder days average 12.4 a winter over 18 winters.
+- **Baldy by hand.** Baldy's snow has been measured by hand about once a month since 1979 (snow course 14F09, 8,850 ft). Over 61 gaps in 21 winters this mix ran 2% high on water, against 36% for Dollarhide alone, and typically missed by 1.1 inches of water when Baldy gained 3.5. It's too rare to grade a powder day, so it was only used to check the amounts.
+- **Forecast.** Same five models and same kind of rule as the other pages, fit to this mix. Over six winters it cut the error for 6 inches 57% on days 1 to 3, 35% on days 4 to 6 and 13% on days 7 to 9, against always guessing the average. That isn't a head-to-head with the other page, because the two measure snow differently.
+- **Does direction help?** Not that we can show yet. Against the same stations with one steady set of shares, it changed the error by 0.1% (95% range 0.0 to 0.1%). Every mix catches about the same water. It's on the page because the owner asked for it.
+- **Base** is Chocolate Gulch's own rate, 634 m lower than where the forecast is read and warmer to match.
+- Odds stop at 95%. The resort's snow report is shared with the first Sun Valley page, so it's only fetched once. `log/sunvalley-beta-wind.json` keeps each past day's wind.
+
 ## Buoys: tested, then dropped
 The page showed a Hawaii buoy and five coast buoys until December 26, 2026. They never fed the odds. The owner had them removed because they added little. The test record is below, and the scripts are still in `backtest/`.
 

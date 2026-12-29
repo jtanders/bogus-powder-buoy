@@ -32,9 +32,9 @@ def seen(slug, r, now):
     if at not in log: log[at] = new; dump(f, log)
     return {"at": at, **new} if (now.date() - dt.date.fromisoformat(at[:10])).days <= 1 else None
 
-def versus(slug):
+def versus(slug, resort=None):
     """Our 6 in odds from three days before and the resort's first 24-hour number of each day beside the station's most in any 24 hours that day. For looking at, not for grading."""
-    log = load(LOG / f"{slug}-resort.json"); obs = load(LOG / f"{slug}-obs.json"); said = load(LOG / f"{slug}-24h.json"); first = {}
+    log = load(LOG / f"{resort or slug}-resort.json"); obs = load(LOG / f"{slug}-obs.json"); said = load(LOG / f"{slug}-24h.json"); first = {}
     for at in sorted(log): first.setdefault(at[:10], log[at]["h24"])
     odds = lambda d: said.get((dt.date.fromisoformat(d) - dt.timedelta(3)).isoformat(), {}).get(d, [None])[0]
     return [{"d": d, "p": odds(d), "resort": v, "station": obs.get(d)} for d, v in sorted(first.items())][-10:]

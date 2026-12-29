@@ -6,7 +6,7 @@ import backtest as B
 from odds import ROOT
 from verify import TRUST
 H = json.loads((ROOT / "hills.json").read_text())
-for h in H:
+for h in (h for h in H if not h.get("mix")):      # the Beta page has its own, baldy_beta.py
     T = pd.read_csv(B.D / f"temp_{h['snotel'].split(':')[0]}.csv"); T = T[(T.k >= 1) & (T.k <= 7)]; cap = h["odds"]["temp"]["cap"]["6"]
     p = np.minimum(T.p6, T.k.map(lambda k: cap[int(k)])); b = np.digitize(p, TRUST)
     h["trust"] = [[int((b == i).sum()), round(float(p[b == i].mean()), 4), round(float(T.h6[b == i].mean()), 4)] if (b == i).any() else [0, None, None] for i in range(len(TRUST) + 1)]

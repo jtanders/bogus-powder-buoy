@@ -16,7 +16,7 @@ import backtest as B
 from odds import HILL, YR, ROOT
 rng = np.random.default_rng(29); GRP = ("today", "days 1-3", "days 4-6", "days 7-9"); grp = lambda k: np.where(k == 0, 0, (k + 2) // 3)
 TER = {"978": 1459.96, "370": 1840.76, "450": 1928.12}          # the model's own ground height, m
-HH = {h["snotel"][:3]: h for h in json.loads((ROOT / "hills.json").read_text())}
+HH = {h["snotel"][:3]: h for h in json.loads((ROOT / "hills.json").read_text()) if not h.get("mix")}
 def inches(h, mm, K, st):
     """Snow per 6-hour step, as update.py does it."""
     c = K - 273.15 - (h["elev_m"] - TER[st]) * .0065; f = c * 1.8 + 32; r = np.select([f <= t for t, _ in h["fluff"]], [v for _, v in h["fluff"]])

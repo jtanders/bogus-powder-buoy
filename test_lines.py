@@ -29,8 +29,8 @@ line = lambda hill, d: U.snow_line(L, {**NO, **mild}, hill, d)["text"]; days = [
 ok(line(0, T), line(0, T), "same all day"); ok({line(0, d) for d in days}, set(L["default"]["lines"]), "all lines used"); assert any(line(0, d) != line(1, d) for d in days)
 
 for d in days:
-    q = [U.headlines(i, d) for i in range(3)]
-    for b in U.HEADS: assert len({x[b] for x in q}) == 3, f"two hills share a {b} title on {d}"; n += 1
+    q = [U.headlines(i, d) for i in range(4)]
+    for b in U.HEADS: assert len({x[b] for x in q}) == 4, f"two hills share a {b} title on {d}"; n += 1
     assert len({line(i, d) for i in range(3)}) == 3; n += 1
 for b in U.HEADS: ok({U.headlines(0, T + dt.timedelta(i))[b] for i in range(200)}, set(L["headlines"][b]), f"all {b} titles used"); ok({"{day}" in x for x in L["headlines"][b]}, {b in ("go", "maybe", "chance", "far")}, f"{b} titles name the day only when there is one")
 

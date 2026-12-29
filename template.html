@@ -14,7 +14,7 @@ h1{font-size:clamp(34px,6vw,52px);max-width:19ch}h2{font-size:32px;margin-bottom
 .top{display:flex;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:20px 0 0;font-weight:600}#when{font-weight:400}
 .top nav{display:flex;gap:8px;flex-wrap:wrap}.top nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #fff;text-decoration:none}.top nav a[aria-current]{background:#fff;color:#0b4c5b}#when{align-self:center}
 .lead{margin-top:12px;font-size:18px}
-.line{margin:16px 0}.line p{margin:0}.line b{display:block;font-weight:600}.line span{font-size:20px;line-height:1.35}.line p+p{margin-top:6px}
+.nowth{display:flex;flex-wrap:wrap;gap:16px 48px;margin-top:14px;font-size:18px}.nowth>div{flex:0 1 460px}.nowth h3{font:600 20px/1.3 Barlow,"Segoe UI",sans-serif;margin:0 0 2px}.nowth p{margin:0 0 4px}.nowth .say{font-size:20px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
 button{font:600 16px Barlow,"Segoe UI",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #fff;background:none;color:#fff;cursor:pointer}
 button[aria-pressed=true]{background:#fff;color:#0b4c5b}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -46,7 +46,7 @@ a{color:inherit}
 <h1>The Bogus Buoy</h1>
 <p class="lead">The buoy is bogus. We tried real ones, they barely helped, and now five weather models do the work. Inspired by Utah’s Powder Buoy. Call it an educated guess.</p>
 <div class="top"><nav id="nav" aria-label="Ski hill"></nav><span id="when"></span></div>
-<h2 id="head" style="font-size:clamp(28px,4.5vw,40px);margin:26px 0 0"></h2><p class="lead" id="lead" style="margin-top:8px"></p><div id="line" class="line" hidden><p><b></b><span></span></p><p></p></div><p style="margin-top:8px"><span id="rs"></span><a href="__REPORT__">See __HILL__’s own snow report</a></p>
+<h2 id="head" style="font-size:clamp(28px,4.5vw,40px);margin:26px 0 0"></h2><div class="nowth"><div id="line" hidden><h3></h3><p></p><p class="say"></p><p></p></div><div><h3>Coming up</h3><p id="lead"></p></div></div><p style="margin-top:18px"><span id="dp"></span><span id="rs"></span><a href="__REPORT__">See __HILL__’s own snow report</a></p>
 <div class="spans" id="spans"></div>
 <div class="bars" id="chart" style="margin-top:10px"></div></div>
 <div class="days"><div class="in" id="days"></div></div></header>
@@ -80,13 +80,17 @@ const top=F.days.reduce((a,b)=>b.p[6]>a.p[6]?b:a),t=top.p[6];
 // One storm can peak on the odds a day after it peaks in inches, because the odds go to the day the 24 hours end. Then both days are the storm.
 const before=F.days[F.days.indexOf(top)-1],two=!!before&&before.mean>top.mean,STORM=two?[before,top]:[top],most=two?before:top,snowy=STORM.reduce((a,x)=>a+x.mean,0);
 const near=(Date.parse(most.d)-Date.parse(T0))/864e5<6,wkd=x=>day(x.d,{weekday:'long'}),when=(near?wkd(most):wmd(most.d))+(two?' into '+wkd(top):''),nin=Math.round(snowy);
-const n0i=x=>Math.round(x.mean),name=x=>near?wkd(x):x===most?wmd(x.d):wkd(x),s0=F.days.indexOf(STORM[0]),quiet=s0>0&&F.days.slice(0,s0).every(x=>x.mean<1),soon=F.days.slice(0,4).reduce((a,x)=>a+x.mean,0);
+const n0i=x=>Math.round(x.mean),name=x=>x===F.days[0]?'today':near?wkd(x):x===most?wmd(x.d):wkd(x),s0=F.days.indexOf(STORM[0]),quiet=s0>0&&F.days.slice(0,s0).every(x=>x.mean<1),soon=F.days.slice(0,4).reduce((a,x)=>a+x.mean,0);
 $('head').textContent=t<.15?(soon<1?'Look for corduroy the next few days':'A little fresh on the corduroy'):quiet&&!near?`Corduroy for now, maybe powder ${when}`:(t<.4?'Keep the powder boards handy for ':t<.6?'Wax up the powder boards for ':'Break out the powder boards ')+when;
 const last=D.snow.filter(r=>r.depth!=null).pop(),S2=D.second,H2=H.second,last2=S2&&S2.snow.filter(r=>r.depth!=null).pop();      // S2: a second station, Sun Valley only
 const run=[...STORM];for(let i=s0+run.length;run.length<3&&F.days[i]&&F.days[i].mean>=2;i++)run.push(F.days[i]);
 const inc=n=>n===1?'1 inch':n+' inches',say1=n0i(STORM[0])<1?'less than an inch '+name(STORM[0]):`about ${inc(n0i(STORM[0]))} `+name(STORM[0]),rest=run.slice(1).filter(x=>n0i(x)>0).map(x=>n0i(x)+' more '+name(x)),list=[say1,...rest],told=list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):say1,cap=s=>s[0].toUpperCase()+s.slice(1);
-$('lead').textContent=(t<.15?(soon<1?'Good time for groomers. ':`About ${inc(Math.round(soon))} of new snow over the next four days, nothing deep. `):(quiet&&near?`Corduroy ${s0===1?'today':'through '+wkd(F.days[s0-1])}, then ${told}. `:cap(told)+'. ')+(t<.6?'It’s no sure thing, so check the odds below. ':''))+(last?last2&&last2.d===last.d?`The snow is ${last.depth} inches deep at ${H2.first} and ${last2.depth} at ${H2.short} (${md(last.d)}).`:`The snow is ${last.depth} inches deep at the snow station (${md(last.d)}).`:'');
-const C=D.line;if(C&&C.d===now){const[q,n]=$('line').children;$('line').hidden=false;q.children[0].textContent='Today’s conditions: '+C.label;q.children[1].textContent=C.text;n.hidden=!C.note;n.textContent=C.note||''}      // from snow_lines.json, today only
+// Today: the line from snow_lines.json with today's weather. Coming up: the forecast. If there's no line today, the forecast stands alone.
+const C=D.line&&D.line.d===now?D.line:null;
+if(C){const[a,b,c,n]=$('line').children,V=C.vals,w=[{clear:'mostly clear',partly_cloudy:'partly cloudy',overcast:'cloudy',fog:'foggy'}[V.sky],{rain:'rain',snow:'snow'}[V.precip_type],V.temp_f!=null&&`high of ${Math.round(V.temp_f)}°F`,V.wind_gust_mph!=null&&`gusts to ${Math.round(V.wind_gust_mph)} mph`].filter(Boolean).join(', ');
+$('line').hidden=false;a.textContent='Today: '+C.label;b.hidden=!w;b.textContent=w&&cap(w)+'.';c.textContent=C.text;n.hidden=!C.note;n.textContent=C.note||''}
+$('lead').textContent=t<.15?(soon<1?'Little or no new snow over the next four days.':`About ${inc(Math.round(soon))} of new snow over the next four days, nothing deep.`):(quiet&&near&&s0>1?`Not much through ${wkd(F.days[s0-1])}, then ${told}. `:cap(told)+'. ')+(t<.6?'It’s no sure thing, so check the odds below.':'');
+$('dp').textContent=last?last2&&last2.d===last.d?`The snow is ${last.depth} inches deep at ${H2.first} and ${last2.depth} at ${H2.short} (${md(last.d)}). `:`The snow is ${last.depth} inches deep at the snow station (${md(last.d)}). `:'';
 let L=6;
 const dl=(x,l)=>{const w=D.was&&D.was[x.d];return w?Math.round(x.p[l]*100)-Math.round(w[{3:0,6:1,12:2}[l]]*100):null},mv=n=>n>0?`up ${n}`:`down ${-n}`;
 const td=dl(top,6);$('ol').textContent=`A powder day means ${H.powder_in} or more inches in 24 hours. The best chance is ${pc(t)}${td!=null&&Math.abs(td)>=3?`, ${mv(td)} points since yesterday,`:''} ${two?'from':'on'} ${wkd(most)}${two?' into '+wkd(top):''}.`;

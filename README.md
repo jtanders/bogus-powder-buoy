@@ -60,6 +60,19 @@ Crediting the 24 hours to the day most of the snow falls was tested instead (`ba
 
 Tested on six winters with NOAA's ensemble, one of the page's five models (`backtest/inches.py`, `inches_range.py`): the average inches came out close to what fell, and beat guessing the usual snow for the date by 46% on days 1 to 3, 27% on days 4 to 6 and 9% on days 7 to 9. The plain spread of the model runs was too narrow (topped 1 day in 4 or 5), so the faded part comes from what fell in past winters instead: topped 10 to 11% of the time at every range. Days past 9 borrow the days 7 to 9 numbers and aren't tested.
 
+## Today's conditions line
+
+The line under the headline is for fun. It comes from `snow_lines.json`, and it never touches the odds, the grading or `log/`.
+
+`update.py` works out today's conditions, goes through the list from the lowest priority number, and uses the first one where every trigger matches. A trigger with missing data doesn't match, and if nothing matches it uses the default. The hill and the date pick the line, so it stays put all day unless the conditions themselves change. A safety note shows as its own plain sentence.
+
+- New snow and base depth come from the resort's report. New snow only counts if the report is dated today.
+- The next 48 hours of snow is our forecast for today plus tomorrow.
+- Temperature (the day's high), peak gust, sky and rain or snow come from the Weather Service's grid for 8 am to 5 pm, in Fahrenheit and mph. Sky is clear up to 25% cloud and overcast from 88%. Rain or snow has to be likely for at least 2 hours, and a tie goes to snow. The grid drops hours as they pass, so each update carries forward the ones already seen that day.
+- Refreeze uses the snow station's hourly temperatures: above 32 in the last 48 hours, then below 28.
+
+If the file is missing or broken, the page builds without the line. To change the wording, edit the JSON and run `python3 test_lines.py`.
+
 ## Change since yesterday
 Arrows compare the odds now with the first forecast saved the day before, and skip changes under 3 points. They only show when both were made the same way (same rule, station, scaling and models answering), so a change in method never looks like a change in the weather.
 

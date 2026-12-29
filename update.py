@@ -1,6 +1,6 @@
 """Fetch forecast and snow station data for each hill in hills.json and write one self-contained page per hill.
 Standard library only. Run: python3 update.py"""
-import datetime as dt, functools, html, json, math, pathlib, re, statistics as st, sys, urllib.request, time
+import datetime as dt, functools, hashlib, html, json, math, pathlib, re, statistics as st, sys, urllib.request, time
 from zoneinfo import ZoneInfo
 import snow24, verify
 
@@ -211,6 +211,83 @@ def nws(h):
     return {"snow": {k: round(v, 1) for k, v in snow.items()}, "level": {k: round(max(v), -2) for k, v in lvl.items()},
             "text": [{"name": x["name"], "text": x["detailedForecast"]} for x in per]}
 
+DAY = range(8, 17)              # the skiing day: hours starting 8 am to 4 pm
+MAYBE = {"slight_chance", "chance", "isolated", "few", "patchy"}       # not likely enough to call it a rain or snow day
+WET = {"rain": {"rain", "rain_showers", "drizzle", "freezing_rain", "freezing_drizzle"}, "snow": {"snow", "snow_showers"}, "fog": {"fog", "freezing_fog", "ice_fog"}}
+
+def spans_of(g, key, unit):
+    """[(start, end, value)] of one field in the Weather Service's grid. Nothing if the units aren't the ones we convert from."""
+    f = g.get(key) or {}; out = []
+    if unit and f.get("uom") != "wmoUnit:" + unit: return out
+    for v in f.get("values") or []:
+        a, n = v["validTime"].split("/"); a = dt.datetime.fromisoformat(a); m = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?", n)
+        if m and v["value"] is not None: out.append((a, a + dt.timedelta(days=int(m[1] or 0), hours=int(m[2] or 0), minutes=int(m[3] or 0)), v["value"]))
+    return out
+
+def grid_day(g, tz, today, kept=None):
+    """Today's 8 am to 5 pm from the grid: {"hours": {hour: [temp F, gust mph, sky %, kinds of weather]}, "low": last night's low F}.
+    The grid drops hours once they pass, so those come from kept, what the last update saved."""
+    z = ZoneInfo(tz); kept = kept or {}; hours = {}
+    F, G, S, W = (spans_of(g, *x) for x in (("temperature", "degC"), ("windGust", "km_h-1"), ("skyCover", "percent"), ("weather", None)))
+    for n in DAY:
+        t = dt.datetime(today.year, today.month, today.day, n, tzinfo=z); f, w, s, x = (next((v for a, b, v in q if a <= t < b), None) for q in (F, G, S, W)); old = (kept.get("hours") or {}).get(str(n)) or [None] * 4
+        kinds = None if x is None else sorted({k for e in x if e.get("weather") and e.get("coverage") not in MAYBE for k, names in WET.items() if e["weather"] in names})
+        now = [None if f is None else round(f * 9 / 5 + 32, 1), None if w is None else round(w / 1.609344, 1), s, kinds]; hours[str(n)] = [b if a is None else a for a, b in zip(now, old)]
+    low = [v for a, b, v in spans_of(g, "minTemperature", "degC") if b.astimezone(z).date() == today and b.astimezone(z).hour <= 12]
+    return {"hours": hours, "low": round(low[0] * 9 / 5 + 32, 1) if low else kept.get("low")}
+
+def refroze(temps):
+    """Station temperatures (F) in order: above 32 and later below 28. None if fewer than 36 of the last 48 hours reported."""
+    warm = again = False
+    for x in temps:
+        if x is None: continue
+        warm = warm or x > 32; again = again or (warm and x < 28)
+    return True if again else False if sum(x is not None for x in temps) >= 36 else None
+
+def station_temps(h, now):
+    a = (now - dt.timedelta(hours=48)).strftime("%Y-%m-%d %H:%M"); e = now.strftime("%Y-%m-%d")
+    r = get(f"https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets={h['snotel']}&elements=TOBS&duration=HOURLY&beginDate={a[:10]}%2000:00&endDate={e}%2023:00")
+    return [v.get("value") for v in sorted(r[0]["data"][0]["values"], key=lambda v: v["date"]) if v["date"] >= a]
+
+def conditions(today, resort, fc, day, temps):
+    """The values snow_lines.json checks. None means we don't know, and a trigger never matches that."""
+    H = list(((day or {}).get("hours") or {}).values()); col = lambda i: [x[i] for x in H if x[i] is not None]; F, G, S, W = (col(i) if len(col(i)) >= 5 else [] for i in range(4))
+    much = lambda k: sum(k in x for x in W); fog = W and much("fog") * 2 > len(W); wet = {k: much(k) for k in ("rain", "snow")} if W else None; ds = (fc or {}).get("days") or []
+    fresh = resort and resort["at"][:10] == today.isoformat()           # yesterday's report isn't about the last 24 hours any more
+    cloud = st.mean(S) if S else None
+    return {"new_snow_24h_in": resort["h24"] if fresh else None, "base_depth_in": resort["depth"] if resort else None,
+            "forecast_snow_48h_in": round(ds[0]["mean"] + ds[1]["mean"], 1) if len(ds) > 1 and ds[0]["d"] == today.isoformat() and ds[1]["d"] == (today + dt.timedelta(1)).isoformat() else None,
+            "temp_f": max(F) if F else None, "overnight_low_f": (day or {}).get("low"), "wind_gust_mph": max(G) if G else None,
+            "sky": "fog" if fog else None if cloud is None else "clear" if cloud <= 25 else "partly_cloudy" if cloud < 88 else "overcast",       # the Weather Service's own cutoffs for mostly sunny and cloudy
+            "precip_type": None if wet is None else "none" if max(wet.values()) < 2 else "rain" if wet["rain"] > wet["snow"] else "snow",      # at least 2 hours of it
+            "refreeze": refroze(temps) if temps else None}
+
+TESTS = {"min": lambda v, x: v >= x, "below": lambda v, x: v < x, "equals": lambda v, x: v == x, "in": lambda v, x: v in x}
+
+def snow_line(lines, vals, slug, today):
+    """First condition, lowest priority number first, whose triggers all match. The hill and date choose the line, so it holds all day unless the conditions change."""
+    hit = lambda c: all(vals[k] is not None and all(TESTS[op](vals[k], x) for op, x in rule.items()) for k, rule in c["triggers"].items())
+    c = next((c for c in sorted(lines["conditions"], key=lambda c: c["priority"]) if hit(c)), lines["default"])
+    return {"id": c["id"], "label": c["label"], "text": c["lines"][int(hashlib.sha256(f"{slug} {today}".encode()).hexdigest(), 16) % len(c["lines"])], "note": c.get("safety_note")}
+
+def last_day(path, today):
+    """Today's weather hours saved by an earlier update."""
+    try: o = json.JSONDecoder().raw_decode(path.read_text().split("const D=", 1)[1])[0]["line"]
+    except (OSError, IndexError, ValueError, KeyError): return None
+    return o["day"] if o and o["d"] == today.isoformat() else None
+
+def today_line(h, now, D, path):
+    """Today's conditions in one line, from snow_lines.json. For fun: it never touches the odds or the logs. None if the file is missing or broken."""
+    def soft(name, fn):
+        try: return fn()
+        except Exception as e: print(f"{h['slug']} {name}: {e!r}", file=sys.stderr)
+    today = now.date(); lines = soft("snow_lines.json, line skipped", lambda: json.loads((ROOT / "snow_lines.json").read_text()))
+    if not lines: return None
+    kept = soft("saved hours", lambda: last_day(path, today)); g = soft("today's weather", lambda: get(get(f"https://api.weather.gov/points/{h['lat']},{h['lon']}")["properties"]["forecastGridData"])["properties"]) or {}      # nws() just asked, so this is from memory
+    day = soft("today's weather", lambda: grid_day(g, h["tz"], today, kept)) or kept; temps = soft("station temperatures", lambda: station_temps(h, now))
+    def pick(): vals = conditions(today, D["resort"], D["fc"], day, temps); return {"d": today.isoformat(), **snow_line(lines, vals, h["slug"], today), "vals": vals, "day": day}
+    return soft("snow_lines.json, line skipped", pick)
+
 def score(h, today, fc, snow):
     """Keep the first forecast of each day, then grade the 3-days-ahead call against the station."""
     f = ROOT / "log" / f"{h['slug']}-24h.json"; log = json.loads(f.read_text()) if f.exists() else {}
@@ -254,6 +331,7 @@ def main():
         D["score"] = score(h, today, D["fc"], snow); verify.keep(h, today, D, snow); D["grade"] = part("grades", lambda: verify.grade(h["slug"])); D["trust"] = part("grades", lambda: verify.trust(h["slug"])); D["snow"] = snow[-45:]
         D["versus"] = part("resort log", lambda: verify.versus(h["slug"]), [])
         D["season"] = {"powder": sum(s["in"] >= h["powder_in"] for s in spells), "spells": spells[:6]} if not old else old
+        D["line"] = today_line(h, dt.datetime.now(ZoneInfo(h["tz"])), D, ROOT / page_of(i, h))
         D["built"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
         D["hills"] = [{"name": x["name"], "url": "./" if j == 0 else page_of(j, x), "here": x is h} for j, x in enumerate(hills)]
         blob = json.dumps(D, separators=(",", ":")).replace("<", "\\u003c")

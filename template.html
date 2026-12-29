@@ -14,6 +14,7 @@ h1{font-size:clamp(34px,6vw,52px);max-width:19ch}h2{font-size:32px;margin-bottom
 .top{display:flex;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:20px 0 0;font-weight:600}#when{font-weight:400}
 .top nav{display:flex;gap:8px;flex-wrap:wrap}.top nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #fff;text-decoration:none}.top nav a[aria-current]{background:#fff;color:#0b4c5b}#when{align-self:center}
 .lead{margin-top:12px;font-size:18px}
+.line{margin:16px 0}.line p{margin:0}.line b{display:block;font-weight:600}.line span{font-size:20px;line-height:1.35}.line p+p{margin-top:6px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
 button{font:600 16px Barlow,"Segoe UI",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #fff;background:none;color:#fff;cursor:pointer}
 button[aria-pressed=true]{background:#fff;color:#0b4c5b}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -45,7 +46,7 @@ a{color:inherit}
 <h1>The Bogus Buoy</h1>
 <p class="lead">The buoy is bogus. We tried real ones, they barely helped, and now five weather models do the work. Inspired by Utah’s Powder Buoy. Call it an educated guess.</p>
 <div class="top"><nav id="nav" aria-label="Ski hill"></nav><span id="when"></span></div>
-<h2 id="head" style="font-size:clamp(28px,4.5vw,40px);margin:26px 0 0"></h2><p class="lead" id="lead" style="margin-top:8px"></p><p style="margin-top:8px"><span id="rs"></span><a href="__REPORT__">See __HILL__’s own snow report</a></p>
+<h2 id="head" style="font-size:clamp(28px,4.5vw,40px);margin:26px 0 0"></h2><p class="lead" id="lead" style="margin-top:8px"></p><div id="line" class="line" hidden><p><b></b><span></span></p><p></p></div><p style="margin-top:8px"><span id="rs"></span><a href="__REPORT__">See __HILL__’s own snow report</a></p>
 <div class="spans" id="spans"></div>
 <div class="bars" id="chart" style="margin-top:10px"></div></div>
 <div class="days"><div class="in" id="days"></div></div></header>
@@ -85,6 +86,7 @@ const last=D.snow.filter(r=>r.depth!=null).pop(),S2=D.second,H2=H.second,last2=S
 const run=[...STORM];for(let i=s0+run.length;run.length<3&&F.days[i]&&F.days[i].mean>=2;i++)run.push(F.days[i]);
 const inc=n=>n===1?'1 inch':n+' inches',say1=n0i(STORM[0])<1?'less than an inch '+name(STORM[0]):`about ${inc(n0i(STORM[0]))} `+name(STORM[0]),rest=run.slice(1).filter(x=>n0i(x)>0).map(x=>n0i(x)+' more '+name(x)),list=[say1,...rest],told=list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):say1,cap=s=>s[0].toUpperCase()+s.slice(1);
 $('lead').textContent=(t<.15?(soon<1?'Good time for groomers. ':`About ${inc(Math.round(soon))} of new snow over the next four days, nothing deep. `):(quiet&&near?`Corduroy ${s0===1?'today':'through '+wkd(F.days[s0-1])}, then ${told}. `:cap(told)+'. ')+(t<.6?'It’s no sure thing, so check the odds below. ':''))+(last?last2&&last2.d===last.d?`The snow is ${last.depth} inches deep at ${H2.first} and ${last2.depth} at ${H2.short} (${md(last.d)}).`:`The snow is ${last.depth} inches deep at the snow station (${md(last.d)}).`:'');
+const C=D.line;if(C&&C.d===now){const[q,n]=$('line').children;$('line').hidden=false;q.children[0].textContent='Today’s conditions: '+C.label;q.children[1].textContent=C.text;n.hidden=!C.note;n.textContent=C.note||''}      // from snow_lines.json, today only
 let L=6;
 const dl=(x,l)=>{const w=D.was&&D.was[x.d];return w?Math.round(x.p[l]*100)-Math.round(w[{3:0,6:1,12:2}[l]]*100):null},mv=n=>n>0?`up ${n}`:`down ${-n}`;
 const td=dl(top,6);$('ol').textContent=`A powder day means ${H.powder_in} or more inches in 24 hours. The best chance is ${pc(t)}${td!=null&&Math.abs(td)>=3?`, ${mv(td)} points since yesterday,`:''} ${two?'from':'on'} ${wkd(most)}${two?' into '+wkd(top):''}.`;

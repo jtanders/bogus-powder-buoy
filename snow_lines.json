@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "how_to_use": "Check conditions from lowest priority number to highest. Use the first one where every trigger matches, then pick a random line. If nothing matches, use default. Show safety_note as plain text, separate from the line.",
+  "units": {
+    "new_snow_24h_in": "inches of new snow in the last 24 hours",
+    "forecast_snow_48h_in": "inches of snow forecast for the next 48 hours",
+    "base_depth_in": "inches of settled base",
+    "temp_f": "daytime temperature, Fahrenheit",
+    "overnight_low_f": "overnight low, Fahrenheit",
+    "wind_gust_mph": "peak gust, mph",
+    "sky": "clear, partly_cloudy, overcast, fog",
+    "precip_type": "none, snow, rain",
+    "refreeze": "true if the surface thawed and then froze again"
+  },
+  "conditions": [
+    {
+      "id": "wind",
+      "label": "Wind",
+      "priority": 1,
+      "triggers": { "wind_gust_mph": { "min": 30 } },
+      "safety_note": "High winds may close lifts. Check lift status before you go.",
+      "lines": [
+        "Hold onto your hat and check the lift status.",
+        "Wind buff up high, if the chairs are spinning.",
+        "Free exfoliation on every chair ride.",
+        "Skiing downhill may require poling today.",
+        "Buckle the helmet and zip it to the nose.",
+        "Yesterday's snow is now in the next county."
+      ]
+    },
+    {
+      "id": "rain",
+      "label": "Rain",
+      "priority": 2,
+      "triggers": { "precip_type": { "equals": "rain" } },
+      "safety_note": null,
+      "lines": [
+        "Free car wash at the base. Maybe tune skis instead.",
+        "Bring the garbage bag poncho. No judgment.",
+        "Liquid powder today.",
+        "No lift lines. Guess why.",
+        "Good day to test that Gore-Tex.",
+        "The lodge is skiing great today."
+      ]
+    },
+    {
+      "id": "bitter_cold",
+      "label": "Bitter Cold",
+      "priority": 3,
+      "triggers": { "temp_f": { "below": 5 } },
+      "safety_note": "Frostbite risk. Cover exposed skin and take warm-up breaks.",
+      "lines": [
+        "Squeaky snow, frozen nose hairs. Double up the layers.",
+        "Great snow, short laps, long cocoa breaks.",
+        "Hand warmers in the gloves, boots, and anywhere else they fit.",
+        "Cold smoke and colder toes.",
+        "If your eyelashes freeze, it's lunchtime.",
+        "No lift lines, and now you know why."
+      ]
+    },
+    {
+      "id": "flat_light",
+      "label": "Flat Light",
+      "priority": 4,
+      "triggers": { "sky": { "in": ["fog", "overcast"] }, "new_snow_24h_in": { "below": 6 }, "precip_type": { "equals": "none" } },
+      "safety_note": "Low visibility. Slow down and stay near trees or trail markers.",
+      "lines": [
+        "Skiing by Braille today. Stick to the trees.",
+        "Inside of a ping pong ball. Grab the low-light lens.",
+        "Trust your feet. Your eyes are no help.",
+        "Was that a bump? Yes. Yes it was.",
+        "Follow the person in the bright jacket.",
+        "The view is great. We assume."
+      ]
+    },
+    {
+      "id": "thin_cover",
+      "label": "Thin Cover",
+      "priority": 5,
+      "triggers": { "base_depth_in": { "below": 20 } },
+      "safety_note": "Early season hazards. Watch for rocks, stumps, and closed terrain.",
+      "lines": [
+        "Rock skis only. Leave the good ones home.",
+        "Early season hazards, also known as the hill.",
+        "Pray for snow. Ski what's there.",
+        "Dodge the sagebrush and call it a slalom.",
+        "Your ski tech thanks you in advance.",
+        "One ribbon of white, a whole lot of optimism."
+      ]
+    },
+    {
+      "id": "snorkel_day",
+      "label": "Snorkel Day",
+      "priority": 6,
+      "triggers": { "new_snow_24h_in": { "min": 12 }, "temp_f": { "below": 20 } },
+      "safety_note": "Deep snow hazards. Ski with a partner, avoid tree wells, and check the avalanche forecast.",
+      "lines": [
+        "Cold, deep, and over your head. Pack the snorkel.",
+        "Face shots in the forecast. Breathe between turns.",
+        "Lose a ski today, find it in May.",
+        "Snorkel required. Fins optional.",
+        "If you can see your knees, you're on the wrong run.",
+        "This is the one you'll be talking about in July."
+      ]
+    },
+    {
+      "id": "heavy_wet",
+      "label": "Heavy and Wet",
+      "priority": 7,
+      "triggers": { "new_snow_24h_in": { "min": 6 }, "temp_f": { "min": 30 } },
+      "safety_note": "Heavy new snow. Ski with a partner, avoid tree wells, and check the avalanche forecast.",
+      "lines": [
+        "Sierra cement has come to visit. Bring your legs.",
+        "It's deep, but it's a workout.",
+        "Leg day, courtesy of the Pacific.",
+        "Fat skis, strong quads, early lunch.",
+        "Great for the base, rough on the thighs.",
+        "Point 'em down. Turning costs extra."
+      ]
+    },
+    {
+      "id": "bluebird_powder",
+      "label": "Bluebird Powder",
+      "priority": 8,
+      "triggers": { "new_snow_24h_in": { "min": 6 }, "sky": { "equals": "clear" } },
+      "safety_note": "Deep snow hazards. Ski with a partner, avoid tree wells, and check the avalanche forecast.",
+      "lines": [
+        "Bluebird and bottomless. Call in \"sick.\"",
+        "Fresh snow, blue sky, zero excuses.",
+        "It dumped, it cleared, it's all yours.",
+        "That meeting can move. This can't.",
+        "Sunglasses and face shots. Doesn't get better.",
+        "The storm left early and left the good stuff."
+      ]
+    },
+    {
+      "id": "powder_day",
+      "label": "Powder Day",
+      "priority": 9,
+      "triggers": { "new_snow_24h_in": { "min": 6 } },
+      "safety_note": "Deep snow hazards. Ski with a partner, avoid tree wells, and check the avalanche forecast.",
+      "lines": [
+        "Fat skis, first chair, no friends.",
+        "Free refills all day.",
+        "Set two alarms. You'll want first tracks.",
+        "Powder boards out. Skinny skis stay home.",
+        "Out of office is on. Boots are too.",
+        "Get it before it's tracked out by 10."
+      ]
+    },
+    {
+      "id": "storm_incoming",
+      "label": "Storm Incoming",
+      "priority": 10,
+      "triggers": { "forecast_snow_48h_in": { "min": 6 } },
+      "safety_note": "Winter storm on the way. Check road conditions before you drive.",
+      "lines": [
+        "It's fixin' to dump. Break out the powder boards.",
+        "Wax 'em tonight, thank yourself tomorrow.",
+        "Clear the calendar. It's coming.",
+        "Do your snow dance. It's working.",
+        "Gas up the rig and find the shovel.",
+        "Calm now. Chest deep later, if we're lucky."
+      ]
+    },
+    {
+      "id": "spring_corn",
+      "label": "Spring Corn",
+      "priority": 11,
+      "triggers": { "overnight_low_f": { "below": 32 }, "temp_f": { "min": 40 }, "sky": { "in": ["clear", "partly_cloudy"] } },
+      "safety_note": null,
+      "lines": [
+        "Corn's popping by 11. Sunscreen and a tailgate.",
+        "Hero snow till lunch, mashed potatoes after.",
+        "Follow the sun: east first, west last.",
+        "Ski in the morning, bike in the afternoon.",
+        "Goggle tan season is open.",
+        "Hawaiian shirts are now approved outerwear."
+      ]
+    },
+    {
+      "id": "firm_and_fast",
+      "label": "Firm and Fast",
+      "priority": 12,
+      "triggers": { "refreeze": { "equals": true }, "new_snow_24h_in": { "below": 1 } },
+      "safety_note": "Hard, fast surface. Falls can slide a long way.",
+      "lines": [
+        "Sharpen your edges. It's loud out there.",
+        "Let it soften. Second coffee, then first chair.",
+        "East Coast powder, no plane ticket needed.",
+        "You'll hear the other skiers before you see them.",
+        "Edges in, fillings may come out.",
+        "Fast is fun. Stopping is the hard part."
+      ]
+    },
+    {
+      "id": "packed_powder",
+      "label": "Packed Powder",
+      "priority": 13,
+      "triggers": { "new_snow_24h_in": { "min": 1, "below": 6 } },
+      "safety_note": null,
+      "lines": [
+        "Packed powder and happy edges.",
+        "Just enough fresh to hide yesterday's tracks.",
+        "A little refresh goes a long way.",
+        "Soft, smooth, and easy on the knees.",
+        "Not a powder day, but nobody's complaining.",
+        "Dust on crust's nicer cousin."
+      ]
+    },
+    {
+      "id": "bluebird_groomers",
+      "label": "Bluebird Groomers",
+      "priority": 14,
+      "triggers": { "new_snow_24h_in": { "below": 1 }, "sky": { "equals": "clear" } },
+      "safety_note": null,
+      "lines": [
+        "Corduroy's fresh. Get there before everyone else wrecks it.",
+        "Sunny side up. Lay down some trenches.",
+        "Wall-to-wall corduroy under a big blue sky.",
+        "Carve it like you mean it.",
+        "The groomers worked all night. Go say thanks.",
+        "Bluebird day, fast laps, deck lunch."
+      ]
+    }
+  ],
+  "default": {
+    "id": "just_go",
+    "label": "Just Go Ski",
+    "safety_note": null,
+    "lines": [
+      "Nothing fancy. Still beats the office.",
+      "Any day on the hill is a good one.",
+      "Average snow, above-average company.",
+      "Go take a few laps and report back.",
+      "It's winter. You own skis. Do the math.",
+      "The snow won't ski itself."
+    ]
+  }
+}

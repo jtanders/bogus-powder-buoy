@@ -12,6 +12,51 @@
     "precip_type": "none, snow, rain",
     "refreeze": "true if the surface thawed and then froze again"
   },
+  "headlines": {
+    "how_to_use": "The big title, picked by the best chance of 6 inches in 24 hours. go: 60% or more. maybe: 40 to 59%. chance: 15 to 39%. far: 15% or more, but over 5 days out with nothing before it. little: under 15% with an inch or more in the next 4 days. dry: under 15% and less than an inch. {day} becomes something like Wednesday, today, or Wednesday into Thursday. Keep at least 3 of each so the hills don't match.",
+    "go": [
+      "Break out the powder boards {day}",
+      "It's fixin' to dump {day}",
+      "Clear the calendar {day}",
+      "Fat skis and first chair {day}",
+      "Leave the skinny skis home {day}",
+      "Make up an excuse for {day}"
+    ],
+    "maybe": [
+      "Wax up the powder boards for {day}",
+      "Do your snow dance for {day}",
+      "Pencil in a powder day {day}",
+      "About a coin flip for powder {day}",
+      "Keep the calendar loose {day}",
+      "Warm up the fat skis for {day}"
+    ],
+    "chance": [
+      "Keep the powder boards handy for {day}",
+      "Keep an eye on {day}",
+      "Cross your fingers for {day}",
+      "Outside shot at powder {day}",
+      "Could be a sleeper {day}",
+      "Don't rule out {day}"
+    ],
+    "far": [
+      "Corduroy for now, maybe powder {day}",
+      "Nothing yet, but circle {day}",
+      "Cruise the groomers and watch {day}",
+      "Patience. Maybe powder {day}"
+    ],
+    "little": [
+      "A little fresh on the corduroy",
+      "A dusting, not a dump",
+      "Just enough to freshen things up",
+      "A little new snow, nothing wild"
+    ],
+    "dry": [
+      "Look for corduroy the next few days",
+      "Groomer days ahead",
+      "No storms in sight, so go carve",
+      "Lay down some trenches this week"
+    ]
+  },
   "conditions": [
     {
       "id": "wind",

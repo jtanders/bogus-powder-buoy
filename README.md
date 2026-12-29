@@ -50,7 +50,7 @@ One line under the chart gives the chance of at least one powder day in days 4 t
 ## Snow first, then the odds
 The top of the page talks about ski conditions and shows new snow: the models' average inches for each calendar day, with a faded part that 1 day in 10 should top. Totals sit over days 1 to 3 and days 4 to 10, the same split as the tables and odds below. Nothing is added up past day 10, because that hasn't been tested. The odds have their own chart below.
 
-The headline follows the best odds of 6 inches in 24 hours: 60% or more "Break out the powder boards", 40% "Wax up the powder boards", 15% "Keep the powder boards handy". Under that it's corduroy, which only means little new snow is due. The page doesn't know what was groomed.
+The headline follows the best odds of 6 inches in 24 hours. The bracket (60% or more, 40%, 15%, or under) decides how sure it sounds, and `headlines` in `snow_lines.json` has the words. The date picks where to start and each hill takes the next one, so no two hills match. The words don't claim anything the odds don't: the brackets are the tested part.
 
 A range on the totals was tested (`backtest/inches_total.py`) and left off: to hold about 3 times in 4 it has to run about 8 inches wide on the next 5 days.
 

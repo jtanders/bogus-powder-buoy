@@ -264,11 +264,22 @@ def conditions(today, resort, fc, day, temps):
 
 TESTS = {"min": lambda v, x: v >= x, "below": lambda v, x: v < x, "equals": lambda v, x: v == x, "in": lambda v, x: v in x}
 
-def snow_line(lines, vals, slug, today):
+def turn(options, n, today):
+    """The date picks a starting place and each hill takes the next one, so hills in the same spot say different things and nothing changes between updates."""
+    return options[(int(hashlib.sha256(str(today).encode()).hexdigest(), 16) + n) % len(options)]
+
+HEADS = ("go", "maybe", "chance", "far", "little", "dry")
+def headlines(n, today):
+    """One title for each odds bracket. The page picks the bracket."""
+    q = json.loads((ROOT / "snow_lines.json").read_text())["headlines"]; o = {k: turn(q[k], n, today) for k in HEADS}
+    if not all(isinstance(x, str) and x for x in o.values()): raise ValueError("a headline isn't text")
+    return o
+
+def snow_line(lines, vals, n, today):
     """First condition, lowest priority number first, whose triggers all match. The hill and date choose the line, so it holds all day unless the conditions change."""
     hit = lambda c: all(vals[k] is not None and all(TESTS[op](vals[k], x) for op, x in rule.items()) for k, rule in c["triggers"].items())
     c = next((c for c in sorted(lines["conditions"], key=lambda c: c["priority"]) if hit(c)), lines["default"])
-    return {"id": c["id"], "label": c["label"], "text": c["lines"][int(hashlib.sha256(f"{slug} {today}".encode()).hexdigest(), 16) % len(c["lines"])], "note": c.get("safety_note")}
+    return {"id": c["id"], "label": c["label"], "text": turn(c["lines"], n, today), "note": c.get("safety_note")}
 
 def last_day(path, today):
     """Today's weather hours saved by an earlier update."""
@@ -276,7 +287,7 @@ def last_day(path, today):
     except (OSError, IndexError, ValueError, KeyError): return None
     return o["day"] if o and o["d"] == today.isoformat() else None
 
-def today_line(h, now, D, path):
+def today_line(h, n, now, D, path):
     """Today's conditions in one line, from snow_lines.json. For fun: it never touches the odds or the logs. None if the file is missing or broken."""
     def soft(name, fn):
         try: return fn()
@@ -285,7 +296,7 @@ def today_line(h, now, D, path):
     if not lines: return None
     kept = soft("saved hours", lambda: last_day(path, today)); g = soft("today's weather", lambda: get(get(f"https://api.weather.gov/points/{h['lat']},{h['lon']}")["properties"]["forecastGridData"])["properties"]) or {}      # nws() just asked, so this is from memory
     day = soft("today's weather", lambda: grid_day(g, h["tz"], today, kept)) or kept; temps = soft("station temperatures", lambda: station_temps(h, now))
-    def pick(): vals = conditions(today, D["resort"], D["fc"], day, temps); return {"d": today.isoformat(), **snow_line(lines, vals, h["slug"], today), "vals": vals, "day": day}
+    def pick(): vals = conditions(today, D["resort"], D["fc"], day, temps); return {"d": today.isoformat(), **snow_line(lines, vals, n, today), "vals": vals, "day": day}
     return soft("snow_lines.json, line skipped", pick)
 
 def score(h, today, fc, snow):
@@ -331,7 +342,9 @@ def main():
         D["score"] = score(h, today, D["fc"], snow); verify.keep(h, today, D, snow); D["grade"] = part("grades", lambda: verify.grade(h["slug"])); D["trust"] = part("grades", lambda: verify.trust(h["slug"])); D["snow"] = snow[-45:]
         D["versus"] = part("resort log", lambda: verify.versus(h["slug"]), [])
         D["season"] = {"powder": sum(s["in"] >= h["powder_in"] for s in spells), "spells": spells[:6]} if not old else old
-        D["line"] = today_line(h, dt.datetime.now(ZoneInfo(h["tz"])), D, ROOT / page_of(i, h))
+        D["line"] = today_line(h, i, dt.datetime.now(ZoneInfo(h["tz"])), D, ROOT / page_of(i, h))
+        try: D["heads"] = headlines(i, today)
+        except Exception as e: print(f"{h['slug']} headlines: {e!r}", file=sys.stderr); D["heads"] = None       # the page has its own set
         D["built"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
         D["hills"] = [{"name": x["name"], "url": "./" if j == 0 else page_of(j, x), "here": x is h} for j, x in enumerate(hills)]
         blob = json.dumps(D, separators=(",", ":")).replace("<", "\\u003c")

@@ -6,7 +6,7 @@ import update as U
 T = dt.date(2027, 1, 15); L = json.loads((U.ROOT / "snow_lines.json").read_text()); n = 0
 def ok(got, want, what):
     global n; n += 1; assert got == want, f"{what}: got {got!r}, wanted {want!r}"
-NO = dict.fromkeys(L["units"]); pick = lambda **v: U.snow_line(L, {**NO, **v}, "bogus", T)["id"]
+NO = dict.fromkeys(L["units"]); pick = lambda **v: U.snow_line(L, {**NO, **v}, 0, T)["id"]
 mild = dict(new_snow_24h_in=0, forecast_snow_48h_in=0, base_depth_in=50, temp_f=25, overnight_low_f=15, wind_gust_mph=10, sky="partly_cloudy", precip_type="none", refreeze=False)
 
 # Every condition: a day that should get it, then that day nudged just past each limit
@@ -22,11 +22,17 @@ for want, day, off in CASES:
     for k in next(c for c in L["conditions"] if c["id"] == want)["triggers"]: assert pick(**{**v, k: None}) != want, f"{want} matched without {k}"; n += 1
 ok({c[0] for c in CASES}, {c["id"] for c in L["conditions"]}, "every condition tested"); ok(pick(**mild), "just_go", "default"); ok(pick(), "just_go", "nothing known")
 ok(pick(**{**mild, "wind_gust_mph": 40, "precip_type": "rain", "temp_f": 0}), "wind", "lowest number wins")
-ok(U.snow_line({**L, "conditions": L["conditions"][::-1]}, {**mild, "wind_gust_mph": 40, "new_snow_24h_in": 20}, "bogus", T)["id"], "wind", "file order doesn't matter")
+ok(U.snow_line({**L, "conditions": L["conditions"][::-1]}, {**mild, "wind_gust_mph": 40, "new_snow_24h_in": 20}, 0, T)["id"], "wind", "file order doesn't matter")
 
 # Same line all day, different days and hills move around, every line gets used
 line = lambda hill, d: U.snow_line(L, {**NO, **mild}, hill, d)["text"]; days = [T + dt.timedelta(i) for i in range(120)]
-ok(line("bogus", T), line("bogus", T), "same all day"); ok({line("bogus", d) for d in days}, set(L["default"]["lines"]), "all lines used"); assert any(line("bogus", d) != line("brundage", d) for d in days)
+ok(line(0, T), line(0, T), "same all day"); ok({line(0, d) for d in days}, set(L["default"]["lines"]), "all lines used"); assert any(line(0, d) != line(1, d) for d in days)
+
+for d in days:
+    q = [U.headlines(i, d) for i in range(3)]
+    for b in U.HEADS: assert len({x[b] for x in q}) == 3, f"two hills share a {b} title on {d}"; n += 1
+    assert len({line(i, d) for i in range(3)}) == 3; n += 1
+for b in U.HEADS: ok({U.headlines(0, T + dt.timedelta(i))[b] for i in range(200)}, set(L["headlines"][b]), f"all {b} titles used"); ok({"{day}" in x for x in L["headlines"][b]}, {b in ("go", "maybe", "chance", "far")}, f"{b} titles name the day only when there is one")
 
 # The Weather Service grid: units, hours, words
 def v(uom, *q): return {"uom": uom and "wmoUnit:" + uom, "values": [{"validTime": t, "value": x} for t, x in q]}
@@ -54,7 +60,7 @@ real, get = U.ROOT, U.get
 def fake(url, raw=False): raise RuntimeError("offline")
 U.get = fake; now = dt.datetime(2027, 1, 15, 9, tzinfo=ZoneInfo("America/Boise")); H = {"slug": "bogus", "lat": 0, "lon": 0, "tz": "America/Boise", "snotel": "x"}; D = {"resort": None, "fc": None}
 with tempfile.TemporaryDirectory() as d:
-    U.ROOT = pathlib.Path(d); f = U.ROOT / "snow_lines.json"; go = lambda: U.today_line(H, now, D, U.ROOT / "none.html"); ok(go(), None, "missing file")
+    U.ROOT = pathlib.Path(d); f = U.ROOT / "snow_lines.json"; go = lambda: U.today_line(H, 0, now, D, U.ROOT / "none.html"); ok(go(), None, "missing file")
     for s in ("", "{oops", "[]", "[1]", '{"conditions": []}', json.dumps({**L, "conditions": [{"id": "x"}]}), json.dumps({**L, "default": {}})): f.write_text(s); ok(go(), None, "broken file " + s[:30])
     f.write_text(json.dumps(L)); ok(go()["id"], "just_go", "good file, every source down")
     D["resort"] = R("2027-01-15T05:10"); ok(go()["id"], "powder_day", "good file, weather down")

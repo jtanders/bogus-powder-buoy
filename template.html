@@ -79,9 +79,10 @@ $('when').textContent='Updated '+new Date(D.built).toLocaleString('en-US',{weekd
 const top=F.days.reduce((a,b)=>b.p[6]>a.p[6]?b:a),t=top.p[6];
 // One storm can peak on the odds a day after it peaks in inches, because the odds go to the day the 24 hours end. Then both days are the storm.
 const before=F.days[F.days.indexOf(top)-1],two=!!before&&before.mean>top.mean,STORM=two?[before,top]:[top],most=two?before:top,snowy=STORM.reduce((a,x)=>a+x.mean,0);
-const near=(Date.parse(most.d)-Date.parse(T0))/864e5<6,wkd=x=>day(x.d,{weekday:'long'}),when=(near?wkd(most):wmd(most.d))+(two?' into '+wkd(top):''),nin=Math.round(snowy);
+const near=(Date.parse(most.d)-Date.parse(T0))/864e5<6,wkd=x=>day(x.d,{weekday:'long'}),when=(most===F.days[0]?'today':near?wkd(most):wmd(most.d))+(two?' into '+wkd(top):''),nin=Math.round(snowy);
 const n0i=x=>Math.round(x.mean),name=x=>x===F.days[0]?'today':near?wkd(x):x===most?wmd(x.d):wkd(x),s0=F.days.indexOf(STORM[0]),quiet=s0>0&&F.days.slice(0,s0).every(x=>x.mean<1),soon=F.days.slice(0,4).reduce((a,x)=>a+x.mean,0);
-$('head').textContent=t<.15?(soon<1?'Look for corduroy the next few days':'A little fresh on the corduroy'):quiet&&!near?`Corduroy for now, maybe powder ${when}`:(t<.4?'Keep the powder boards handy for ':t<.6?'Wax up the powder boards for ':'Break out the powder boards ')+when;
+const key=t<.15?(soon<1?'dry':'little'):quiet&&!near?'far':t<.4?'chance':t<.6?'maybe':'go';      // the odds pick the bracket, snow_lines.json the words
+$('head').textContent=((D.heads||{})[key]||{dry:'Look for corduroy the next few days',little:'A little fresh on the corduroy',far:'Corduroy for now, maybe powder {day}',chance:'Keep the powder boards handy for {day}',maybe:'Wax up the powder boards for {day}',go:'Break out the powder boards {day}'}[key]).replace('{day}',when).replace(/'/g,'’');
 const last=D.snow.filter(r=>r.depth!=null).pop(),S2=D.second,H2=H.second,last2=S2&&S2.snow.filter(r=>r.depth!=null).pop();      // S2: a second station, Sun Valley only
 const run=[...STORM];for(let i=s0+run.length;run.length<3&&F.days[i]&&F.days[i].mean>=2;i++)run.push(F.days[i]);
 const inc=n=>n===1?'1 inch':n+' inches',say1=n0i(STORM[0])<1?'less than an inch '+name(STORM[0]):`about ${inc(n0i(STORM[0]))} `+name(STORM[0]),rest=run.slice(1).filter(x=>n0i(x)>0).map(x=>n0i(x)+' more '+name(x)),list=[say1,...rest],told=list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):say1,cap=s=>s[0].toUpperCase()+s.slice(1);

@@ -1,7 +1,7 @@
 name: Update the page
 on:
   schedule:
-    - cron: "20 1,13,19 * * *"   # about 6 am, noon and 6 pm in Boise
+    - cron: "23 13-23,0-3 * * *"   # GitHub skips some runs, so it tries every hour from about 6 am to 8 pm in Boise. "check" lets one through every 5.5 hours
   workflow_dispatch:
 permissions:
   contents: write
@@ -9,7 +9,17 @@ permissions:
   id-token: write
 concurrency: update
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.age.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: age
+        run: python3 due.py "${{ github.event_name }}" >> "$GITHUB_OUTPUT"
   update:
+    needs: check
+    if: needs.check.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:

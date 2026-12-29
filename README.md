@@ -5,7 +5,7 @@ A web page that gives the odds of a powder day (6 inches or more in any 24 hours
 Open `index.html`, `brundage.html` or `sunvalley.html` in any browser. Each page is one self-contained file, so it can also be emailed.
 
 ## How it stays current
-`.github/workflows/update.yml` runs `update.py` three times a day on GitHub. It fetches the data, rebuilds and publishes a page per hill, and adds that day's forecast to `log/<hill>-24h.json` for the scorecard. To run it by hand: `python3 update.py` (Python 3.9+, nothing to install).
+`.github/workflows/update.yml` runs `update.py` about three times a day on GitHub. It fetches the data, rebuilds and publishes a page per hill, and adds that day's forecast to `log/<hill>-24h.json` for the scorecard. To run it by hand: `python3 update.py` (Python 3.9+, nothing to install). GitHub skips scheduled runs now and then, so it tries every hour and `due.py` lets one through when the page is 5.5 hours old or from an earlier day. If the page is still behind, it drops the days that are over and says it is waiting on an update.
 
 ## How the odds are made
 Five weather models (GFS, NOAA's AI model AIGEFS, ECMWF, ECMWF's AI model AIFS, GEM), each run many times. Their average water is scaled to the snow station using past winters, then a rule turns it into the chance of 3, 6 or 12 inches in 24 hours. The rule comes from NOAA's GEFS forecasts over six winters (2020-21 to 2025-26) and was graded on winters it hadn't seen (`backtest/odds.py`).
@@ -48,7 +48,7 @@ How much it beats "normal for winter" for 6 inches (0 = no better, 100% = perfec
 One line under the chart gives the chance of at least one powder day in days 4 to 10, next to normal. It replaced three big numbers (next 3 days, days 4 to 10, days 11 to 16) on December 26, 2026. Those had their own rule, separate from the bars, so the 3-day number could come out lower than a single day inside it. The line is hidden if that ever happens to it.
 
 ## Snow first, then the odds
-The top of the page talks about ski conditions and shows new snow: the models' average inches for each calendar day, with a faded part that 1 day in 10 should top. Totals sit over the next 5 days and days 6 to 10. Nothing is added up past day 10, because that hasn't been tested. The odds have their own chart below.
+The top of the page talks about ski conditions and shows new snow: the models' average inches for each calendar day, with a faded part that 1 day in 10 should top. Totals sit over days 1 to 3 and days 4 to 10, the same split as the tables and odds below. Nothing is added up past day 10, because that hasn't been tested. The odds have their own chart below.
 
 The headline follows the best odds of 6 inches in 24 hours: 60% or more "Break out the powder boards", 40% "Wax up the powder boards", 15% "Keep the powder boards handy". Under that it's corduroy, which only means little new snow is due. The page doesn't know what was groomed.
 

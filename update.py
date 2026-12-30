@@ -9,19 +9,20 @@ MODELS = {"gfs05": "GFS (US)", "ncep_aigefs025": "AIGEFS (US AI)", "ecmwf_ifs025
 LEVELS = (3, 6, 12)
 SPANS = ((0, 3), (3, 10), (10, 16))
 
-DOWN = set()                    # sites that already failed three times this run get one try each after that
+DOWN = {}                       # sites that timed out three times this run get one short try after that, then they're skipped so the rest of the page isn't held up
 @functools.lru_cache(None)      # hills share NOAA's outlook
 def get(url, raw=False):
     err = None; site = url.split("/")[2]
+    if DOWN.get(site, 0) >= 2: raise RuntimeError(f"{url.split('?')[0]}: skipped, the site isn't answering")
     for n in range(1 if site in DOWN else 3):
         t0 = time.time()
         try:
-            b = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "powder-page/1.0"}), timeout=25).read()
+            b = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "powder-page/1.0"}), timeout=8 if site in DOWN else 25).read()
             return b.decode() if raw else json.loads(b)
         except Exception as e: err = e
         finally:
             if time.time() - t0 > 8: print(f"slow: {time.time() - t0:.0f} s, try {n + 1}, {url[:90]} {url.split('models=')[-1][:20] if 'models=' in url else ''}", file=sys.stderr, flush=True)
-    if "timed out" in str(err): DOWN.add(site)
+    if "timed out" in str(err): DOWN[site] = DOWN.get(site, 0) + 1
     raise RuntimeError(f"{url.split('?')[0]}: {err}")
 
 def so_far(h, g, y):

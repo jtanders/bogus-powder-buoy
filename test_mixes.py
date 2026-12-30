@@ -70,4 +70,15 @@ g = many([k for k in range(30) if k != 20]); ok(U.so_far(B2, g, 2026)["normal"],
 import due, pathlib
 N0 = dt.datetime(2027, 1, 10, 20, tzinfo=dt.timezone.utc); ago = lambda h: N0 - dt.timedelta(hours=h)
 ok(due.built(pathlib.Path("no-such-page.html")).year, 2000, "missing page"); ok(due.due(N0, [ago(1), due.built(pathlib.Path("no-such-page.html"))]), True, "one page missing"); ok(due.due(N0, [ago(1), ago(5)]), False, "all fresh"); ok(due.due(N0, [ago(1), ago(6)]), True, "one page old")
+# A site that never answers: three full tries, one short one, then skipped. Other sites aren't affected
+tries = []; keep = U.urllib.request.urlopen
+def dead(q, timeout): tries.append(timeout); raise U.urllib.error.URLError("timed out")
+U.urllib.request.urlopen = dead
+for i in range(5):
+    try: U.get(f"https://dead.example/{i}")
+    except RuntimeError: pass
+ok(tries, [25, 25, 25, 8], "tries at a dead site"); tries.clear()
+try: U.get("https://other.example/")
+except RuntimeError: pass
+ok(tries, [25, 25, 25], "another site still gets its tries"); U.urllib.request.urlopen = keep; U.DOWN.clear()
 print(n, "checks passed")

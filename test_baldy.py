@@ -39,4 +39,11 @@ def fake(url, raw=False):
 U.get = fake; down = False; o = list(U.flows(H, today).values()); ok([o[i]["flow"] for i in (0, 1, 9, 10, 15)], ["SW", "NW", "NW", "any", "any"], "days ahead"); ok(o[0]["wind"], [25, 205], "mph and degrees"); ok(o[12]["wind"], None, "too far out")
 down = True; ok({x["flow"] for x in U.flows(H, today).values()}, {"any"}, "wind source down"); U.get = real
 h = json.loads((U.ROOT / "hills.json").read_text())[-1]; ok(h["slug"], "sunvalley-beta", "last hill"); ok(set(h["mix"]["factor"]), set(B.MIX), "a factor for every direction")
+# Season so far: 1 inch a day against each hill's normal
+day = lambda k, v=1: {dt.datetime(2026, 11, 1) + dt.timedelta(k + 1): v}; many = lambda ks: {t: v for k in ks for t, v in day(k).items()}
+N = json.loads((U.ROOT / "normals.json").read_text()); ok(set(N), {x["slug"] for x in json.loads((U.ROOT / "hills.json").read_text())}, "normals for every hill")
+for s, q in N.items():
+    ok(len(q["day"]), 166, "Nov 1 to Apr 15"); z = U.so_far({"slug": s}, many(range(30)), 2026); ok((z["in"], z["to"], z["normal"]), (30, "2026-11-30", round(sum(q["day"][:30]))), s + " season so far")
+B2 = {"slug": "bogus"}; ok(U.so_far(B2, many(range(9)), 2026), None, "too early"); ok(U.so_far(B2, {}, 2026), None, "nothing in"); ok(U.so_far(B2, many(range(0, 60, 2)), 2026), None, "too many gaps"); ok(U.so_far({"slug": "nowhere"}, many(range(30)), 2026), None, "a hill without normals")
+g = many([k for k in range(30) if k != 20]); ok(U.so_far(B2, g, 2026)["normal"], round(sum(N["bogus"]["day"][:30]) - N["bogus"]["day"][20]), "a missing day leaves both sides"); ok(U.so_far(B2, many(range(173)), 2026), None, "season over"); ok(U.so_far(B2, {**many(range(30)), dt.datetime(2026, 11, 1): 9, dt.datetime(2026, 11, 5, 7): 9}, 2026)["in"], 30, "only midnights after Nov 1")
 print(n, "checks passed")

@@ -123,7 +123,7 @@ def main():
 def save(o):
     """The hill's entry. Everything the page asks the models for is Sun Valley's, so it needs no extra model downloads."""
     f = B.pathlib.Path(__file__).parent.parent / "hills.json"; H = json.loads(f.read_text()); sv = next(h for h in H if h["slug"] == "sunvalley"); H = [h for h in H if h["slug"] != "sunvalley-beta"]; big = o["flat"] / sv["wet"]["gfs05"]
-    e = {"slug": "sunvalley-beta", **{k: sv[k] for k in ("snowiest", "report")}, "name": "Sun Valley (Beta)", **{k: sv[k] for k in ("place", "lat", "lon", "elev_m", "tz", "snotel")}, "snotel_ft": 8390, "resort_as": "sunvalley",
+    e = {"slug": "sunvalley-beta", **{k: sv[k] for k in ("snowiest", "report", "onthesnow")}, "name": "Sun Valley (Beta)", **{k: sv[k] for k in ("place", "lat", "lon", "elev_m", "tz", "snotel")}, "snotel_ft": 8390, "resort_as": "sunvalley",
          "mix": {"factor": {k: round(v / o["flat"], 3) for k, v in o["mixes"].items()}, "base": round(o["base"] / o["flat"], 3)}, "top": o["top"], "powder_in": 6, "fluff": o["fluff"], "normal_spans": o["normal_spans"], "short": "Sun Valley (Beta)", "winters": o["winters"],
          "station": "five snow stations around Baldy", "wet": {k: round(v * big, 2) for k, v in sv["wet"].items()}, "odds": {k: o["odds"][k] for k in ("day", "span", "cap", "temp")}, "trust": o["trust"]}
     t = re.sub(r"\[\s+([-\d., \n]+?)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m[1]) + "]", json.dumps(H + [e], indent=2, ensure_ascii=False)); assert json.loads(t) == H + [e]; f.write_text(t + "\n")

@@ -47,7 +47,7 @@ a{color:inherit}
 <p class="tag">Know before the rope drops.</p>
 <p class="lead">Five weather models, three Idaho hills, one educated guess.</p>
 <div class="top"><nav id="nav" aria-label="Ski hill"></nav><span id="when"></span></div>
-<h2 id="head" style="font-size:clamp(28px,4.5vw,40px);margin:26px 0 0"></h2><div class="nowth"><div id="line" hidden><h3></h3><p></p><p class="say"></p><p></p></div><div><h3>Coming up</h3><p id="lead"></p></div></div><p style="margin-top:18px"><span id="dp"></span><span id="rs"></span><a href="__REPORT__">See __RESORT__’s own snow report</a></p>
+<h2 id="head" style="font-size:clamp(28px,4.5vw,40px);margin:26px 0 0"></h2><div class="nowth"><div id="line" hidden><h3></h3><p></p><p class="say"></p><p></p></div><div><h3>Coming up</h3><p id="lead"></p></div></div><p style="margin-top:18px"><span id="dp"></span><span id="sf"></span><span id="rs"></span><a href="__REPORT__">See __RESORT__’s own snow report</a>, or <a href="__ONTHESNOW__">OnTheSnow</a> for lifts and depth.</p>
 <div class="spans" id="spans"></div>
 <div class="bars" id="chart" style="margin-top:10px"></div></div>
 <div class="days"><div class="in" id="days"></div></div></header>
@@ -95,6 +95,7 @@ if(C){const[a,b,c,n]=$('line').children,V=C.vals,w=[{clear:'mostly clear',partly
 $('line').hidden=false;a.textContent='Today: '+C.label;b.hidden=!w;b.textContent=w&&cap(w)+'.';c.textContent=C.text;n.hidden=!C.note;n.textContent=C.note||''}
 $('lead').textContent=t<.15?(soon<1?'Little or no new snow over the next four days.':`About ${inc(Math.round(soon))} of new snow over the next four days, nothing deep.`):(quiet&&near&&s0>1?`Not much through ${wkd(F.days[s0-1])}, then ${told}. `:cap(told)+'. ')+(t<.6?'It’s no sure thing, so check the odds below.':'');
 $('dp').textContent=last?last2&&last2.d===last.d?`The snow is ${last.depth} inches deep at ${H2.first} and ${last2.depth} at ${H2.short} (${md(last.d)}). `:`The snow is ${last.depth} inches deep at the snow station (${md(last.d)}). `:'';
+const SF=D.season&&D.season.total;if(SF)$('sf').textContent=`${D.beta?'Upper Baldy has had an estimated':S2?H2.first+' has had':'It’s had'} ${SF.in} inches of new snow since Nov 1, ${SF.pct>=95&&SF.pct<=105?'about normal for the date':SF.pct+'% of normal for the date'}. `;
 let L=6;
 const dl=(x,l)=>{const w=D.was&&D.was[x.d];return w?Math.round(x.p[l]*100)-Math.round(w[{3:0,6:1,12:2}[l]]*100):null},mv=n=>n>0?`up ${n}`:`down ${-n}`;
 const td=dl(top,6);$('ol').textContent=`A powder day means ${H.powder_in} or more inches in 24 hours. The best chance is ${pc(t)}${td!=null&&Math.abs(td)>=3?`, ${mv(td)} points since yesterday,`:''} ${two?'from':'on'} ${wkd(most)}${two?' into '+wkd(top):''}.`;
@@ -153,6 +154,7 @@ $('sc').textContent=$('sc').textContent.replace('at the snow station','on upper 
 $('sl').innerHTML=`New snow is our estimate from five USDA stations: ${Object.keys(SN).map(i=>`<a href="${T}daily/${i}:ID:SNTL/${D.snow.length?D.snow[0].d:D.today},${D.today}/SNWD::value,SNWD::delta,WTEQ::value,PREC::value">${SN[i][0]}</a>`).join(', ')}. For what the resort itself reports, see <a href="__REPORT__">Sun Valley’s snow report</a>.`;
 $('st').innerHTML=$('st').innerHTML.replace('<th>Station</th>','<th>Our estimate</th>').replace('Station is the most','Our estimate is the most').replace(/<a href="[^"]*hourly[^"]*">([^<]*)<\/a>/g,'$1');
 }
+if(SF)$('sc').insertAdjacentHTML('afterend',`<p>${SF.in} inches of new snow from Nov 1 through ${md(SF.to)}. Normal by then is ${SF.normal}, averaged over ${SF.winters} winters. We add up each day’s new snow at ${D.beta?'the five stations':S2?H2.first:'the snow station'}, so it won’t match the resort’s season total.</p>`);
 const RS=D.resort;if(RS)$('rs').innerHTML=`<b>The resort says ${RS.h24} inch${RS.h24==1?'':'es'} of new snow in the last 24 hours</b>${RS.up24!=null&&RS.up24!=RS.h24?` at the base and ${RS.up24} at Lakeview`:''} (${RS.said?'seen ':''}${md(RS.at.slice(0,10))}, ${new Date(RS.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}). `;
 $('src').textContent=`Sources: ${F.members} model runs through Open-Meteo.com (CC BY 4.0), National Weather Service, ${BT?'USDA snow stations 450, 490, 537, 601 and 895':`USDA snow station ${H.snotel.split(':')[0]} at ${H.snotel_ft.toLocaleString()} ft`}${H2?` and ${H2.snotel.split(':')[0]} at ${H2.ft.toLocaleString()} ft`:''}.`;
 $('miss').textContent=D.missing.length?` No answer on the last update: ${D.missing.join(', ')}${D.missing.includes('snow station')&&D.snow.length?' (showing its last readings)':''}.`:'';

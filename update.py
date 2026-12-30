@@ -24,6 +24,17 @@ def get(url, raw=False):
     if "timed out" in str(err): DOWN.add(site)
     raise RuntimeError(f"{url.split('?')[0]}: {err}")
 
+def so_far(h, g, y):
+    """New snow since Nov 1 against normal for the date, from normals.json (backtest/season.py). Each day is the 24 hours ending at midnight.
+    Normal counts only the days that have a reading. None before 10 days are in, after Apr 15, or if over a tenth of the days are missing."""
+    try: n = json.loads((ROOT / "normals.json").read_text())[h["slug"]]
+    except (OSError, ValueError, KeyError): return None
+    H = dt.timedelta(hours=24); a = dt.datetime(y, 11, 1); got = {(t - a).days - 1: v for t, v in g.items() if t.hour == 0 and t > a}; got = {k: v for k, v in got.items() if 0 <= k < 166}
+    if not got: return None
+    end = max(got); normal = sum(n["day"][k] for k in got)
+    if end < 9 or len(got) < .9 * (end + 1) or (max(g) - a).days > 170: return None
+    return {"in": round(sum(got.values())), "normal": round(normal), "pct": round(100 * sum(got.values()) / normal), "to": (a + end * H).date().isoformat(), "winters": n["winters"]}
+
 def station(h, today):
     y = today.year if today.month >= 10 else today.year - 1
     u = ("https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=" + h["snotel"] +
@@ -44,7 +55,7 @@ def station(h, today):
         if end >= dt.datetime(d.year, d.month, d.day, 23): rows.setdefault(d.isoformat(), {"d": d.isoformat(), "depth": None})["new"] = v
     nov = dt.datetime(y, 11, 1); H = dt.timedelta(hours=24)
     spells = [{"a": (t - H).isoformat(), "b": t.isoformat(), "in": v} for t, v in snow24.storms({t: v for t, v in g.items() if t >= nov}, 2)]
-    return [rows[k] for k in sorted(rows)], spells
+    return [rows[k] for k in sorted(rows)], spells, so_far(h, g, y)
 
 def frozen(c): return min(1, max(0, (2.5 - c) / 2))      # all snow at 0.5 C and colder, all rain at 2.5 C and warmer
 
@@ -111,7 +122,7 @@ def five(h, today):
     H = dt.timedelta(hours=24); spells = [{"a": (t - H).isoformat(), "b": t.isoformat(), "in": v} for t, v in snow24.storms({t: v for t, v in g.items() if t >= dt.datetime(y, 11, 1)}, 2)]
     now = [dict(baldy.now_at(S.get(s), end), id=s, name=n, ft=ft) for s, (n, ft) in baldy.STATIONS.items()]; T0 = baldy.mean_temp(S, end)
     b = baldy.base_gain(S, end) if "895" in S else None
-    return snow, spells, {"at": end.isoformat(), "stations": now, "upper": g[end], "base": None if b is None else round(b, 1), "ratio": baldy.ratio(T0) if T0 is not None else None}
+    return snow, spells, so_far(h, g, y), {"at": end.isoformat(), "stations": now, "upper": g[end], "base": None if b is None else round(b, 1), "ratio": baldy.ratio(T0) if T0 is not None else None}
 
 def forecast(h, today, beta=None):
     """Odds come from rules tested in backtest/: average water across the models, scaled to the station, plus temperature aloft -> chance of 3, 6, 12 in.
@@ -383,8 +394,8 @@ def main():
             except Exception as e:
                 print(f"{h['slug']} {name}: {e!r}", file=sys.stderr); D["missing"].append(name); return empty
         if h.get("mix"):
-            q = part("snow stations", lambda: five(h, today)); snow, spells = q[:2] if q else ([], []); D["beta"] = {"now": q[2] if q else None, "days": part("storm direction", lambda: flows(h, today)) or {}}
-        else: snow, spells = part("snow station", lambda: station(h, today), ([], []))
+            q = part("snow stations", lambda: five(h, today)); snow, spells, total = q[:3] if q else ([], [], None); D["beta"] = {"now": q[3] if q else None, "days": part("storm direction", lambda: flows(h, today)) or {}}
+        else: snow, spells, total = part("snow station", lambda: station(h, today), ([], [], None))
         old = None
         if not snow: snow, old = last_station(ROOT / page_of(i, h), today)
         if h.get("second"):                                   # a second station, shown beside the first. The odds and grades stay on the first
@@ -399,14 +410,14 @@ def main():
         D["was"] = verify.yesterday(h, today, D["fc"])
         D["score"] = score(h, today, D["fc"], snow); verify.keep(h, today, D, snow); D["grade"] = part("grades", lambda: verify.grade(h["slug"])); D["trust"] = part("grades", lambda: verify.trust(h["slug"])); D["snow"] = snow[-45:]
         D["versus"] = part("resort log", lambda: verify.versus(h["slug"], resort), [])
-        D["season"] = {"powder": sum(s["in"] >= h["powder_in"] for s in spells), "spells": spells[:6]} if not old else old
+        D["season"] = {"powder": sum(s["in"] >= h["powder_in"] for s in spells), "spells": spells[:6], "total": total} if not old else old
         D["line"] = today_line(h, i, dt.datetime.now(ZoneInfo(h["tz"])), D, ROOT / page_of(i, h))
         try: D["heads"] = headlines(i, today)
         except Exception as e: print(f"{h['slug']} headlines: {e!r}", file=sys.stderr); D["heads"] = None       # the page has its own set
         D["built"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
         D["hills"] = [{"name": x["name"], "url": "./" if j == 0 else page_of(j, x), "here": x is h} for j, x in enumerate(hills)]
         blob = json.dumps(D, separators=(",", ":")).replace("<", "\\u003c")
-        page = tpl.replace("__RESORT__", h["name"].removesuffix(" (Beta)")).replace("__HILL__", h["name"]).replace("__SHORT__", h["short"]).replace("__SNOWIEST__", h["snowiest"]).replace("__REPORT__", h["report"]).replace("__WINTERS__", str(h["winters"])).replace("__FEET__", f"{h['snotel_ft']:,}").replace("__STATION__", h["station"].split(" station")[0]).replace("/*DATA*/null", blob)
+        page = tpl.replace("__RESORT__", h["name"].removesuffix(" (Beta)")).replace("__HILL__", h["name"]).replace("__SHORT__", h["short"]).replace("__SNOWIEST__", h["snowiest"]).replace("__REPORT__", h["report"]).replace("__ONTHESNOW__", h["onthesnow"]).replace("__WINTERS__", str(h["winters"])).replace("__FEET__", f"{h['snotel_ft']:,}").replace("__STATION__", h["station"].split(" station")[0]).replace("/*DATA*/null", blob)
         (ROOT / page_of(i, h)).write_text(page); ok = True; print(h["slug"], "ok", "missing:", D["missing"] or "none")
     sys.exit(0 if ok else 1)
 

@@ -75,7 +75,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(d,o)=>new Date(d+'T12:00').toLocaleDateString('en-US',o),md=d=>day(d,{month:'short',day:'numeric'}),wmd=d=>day(d,{weekday:'long',month:'long',day:'numeric'});
 const pc=p=>p==null?'n/a':p>0&&p<.01?'<1%':Math.round(p*100)+'%';
 const nav=q=>q.map(x=>`<a href="${esc(x.url)}"${x.here?' aria-current="page"':''}>${esc(x.name)}</a>`).join('');$('nav').innerHTML=nav(D.hills);
-if(D.kinds.length){$('kind').hidden=false;$('kind').innerHTML='<span>Forecast</span>'+nav(D.kinds)}
+if(D.kinds.length){$('kind').hidden=false;$('kind').innerHTML='<span>Forecast:</span>'+nav(D.kinds)}
 // If an update is missed, drop the days that are over so the page still starts on today at the hill.
 const now=new Date().toLocaleDateString('en-CA',{timeZone:H.tz}),left=F.days.filter(x=>x.d>=now),late=left.length<F.days.length&&left.length>=10;if(late){F.days=left;D.was=null}
 const T0=F.days[0].d,plus=n=>new Date(Date.parse(D.today)+n*864e5).toISOString().slice(0,10),age=(Date.now()-new Date(D.built))/36e5;
@@ -90,11 +90,13 @@ $('head').textContent=((D.heads||{})[key]||{dry:'Look for corduroy the next few 
 const last=D.snow.filter(r=>r.depth!=null).pop(),S2=D.second,H2=H.second,last2=S2&&S2.snow.filter(r=>r.depth!=null).pop();      // S2: a second station, Sun Valley only
 const run=[...STORM];for(let i=s0+run.length;run.length<3&&F.days[i]&&F.days[i].mean>=2;i++)run.push(F.days[i]);
 const inc=n=>n===1?'1 inch':n+' inches',say1=n0i(STORM[0])<1?'less than an inch '+name(STORM[0]):`about ${inc(n0i(STORM[0]))} `+name(STORM[0]),rest=run.slice(1).filter(x=>n0i(x)>0).map(x=>n0i(x)+' more '+name(x)),list=[say1,...rest],told=list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):say1,cap=s=>s[0].toUpperCase()+s.slice(1);
+// 2 inches or more today or tomorrow gets said first, even when a later storm has the better odds.
+const early=F.days.slice(0,Math.min(2,s0)).filter(x=>n0i(x)>=2),then=[...early.slice(1),...run].filter(x=>n0i(x)>0).map(x=>n0i(x)+' more '+name(x)),first=early.length?`about ${inc(n0i(early[0]))} `+name(early[0])+(then.length?', then '+(then.length>1?then.slice(0,-1).join(', ')+' and '+then.at(-1):then[0]):''):told;
 // Today: the line from snow_lines.json with today's weather. Coming up: the forecast. If there's no line today, the forecast stands alone.
 const C=D.line&&D.line.d===now?D.line:null;
 if(C){const[a,b,c,n]=$('line').children,V=C.vals,w=[{clear:'mostly clear',partly_cloudy:'partly cloudy',overcast:'cloudy',fog:'foggy'}[V.sky],{rain:'rain',snow:'snow'}[V.precip_type],V.temp_f!=null&&`high of ${Math.round(V.temp_f)}°F`,V.wind_gust_mph!=null&&`gusts to ${Math.round(V.wind_gust_mph)} mph`].filter(Boolean).join(', ');
 $('line').hidden=false;a.textContent='Today: '+C.label;b.hidden=!w;b.textContent=w&&cap(w)+'.';c.textContent=C.text;n.hidden=!C.note;n.textContent=C.note||''}
-$('lead').textContent=t<.15?(soon<1?'Little or no new snow over the next four days.':`About ${inc(Math.round(soon))} of new snow over the next four days, nothing deep.`):(quiet&&near&&s0>1?`Not much through ${wkd(F.days[s0-1])}, then ${told}. `:cap(told)+'. ')+(t<.6?'It’s no sure thing, so check the odds below.':'');
+$('lead').textContent=t<.15?(soon<1?'Little or no new snow over the next four days.':`About ${inc(Math.round(soon))} of new snow over the next four days, nothing deep.`):(quiet&&near&&s0>1?`Not much through ${wkd(F.days[s0-1])}, then ${told}. `:cap(first)+'. ')+(t<.6?'It’s no sure thing, so check the odds below.':'');
 $('dp').textContent=last?last2&&last2.d===last.d?`The snow is ${last.depth} inches deep at ${H2.first} and ${last2.depth} at ${H2.short} (${md(last.d)}). `:`The snow is ${last.depth} inches deep at the snow station (${md(last.d)}). `:'';
 const SF=D.season&&D.season.total;if(SF)$('sf').textContent=`${D.beta?D.beta.ui.upper+' has had an estimated':S2?H2.first+' has had':'It’s had'} ${SF.in} inches of new snow since Nov 1, ${SF.pct>=95&&SF.pct<=105?'about normal for the date':SF.pct+'% of normal for the date'}. `;
 let L=6;

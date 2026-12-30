@@ -12,7 +12,7 @@ h1{font-size:clamp(34px,6vw,52px);max-width:19ch}h2{font-size:32px;margin-bottom
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
 .hero{background:var(--sky);color:var(--on);padding-bottom:0;position:relative;overflow:hidden}
 .top{display:flex;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:20px 0 0;font-weight:600}#when{font-weight:400}
-.top nav{display:flex;gap:8px;flex-wrap:wrap}.top nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #fff;text-decoration:none}.top nav a[aria-current]{background:#fff;color:#0b4c5b}#when{align-self:center}.top .kind{gap:24px;align-items:center;margin-top:10px;font-weight:500}.kind[hidden]{display:none!important}.top .kind a{min-height:44px;padding:0!important;border-radius:0;border:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}.top .kind a[aria-current]{background:none;color:#fff;font-weight:600;text-decoration-thickness:4px;text-decoration-color:var(--red)}@media(max-width:400px){.top nav a{padding:0 14px}}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}.top nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #fff;text-decoration:none}.top nav a[aria-current]{background:#fff;color:#0b4c5b}#when{align-self:center}.top .kind{gap:20px;align-items:center;margin-top:10px;font-weight:500}.kind[hidden]{display:none!important}.top .kind a{min-height:44px;padding:0!important;border-radius:0;border:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}.top .kind a[aria-current]{background:none;color:#fff;font-weight:600;text-decoration-thickness:4px;text-decoration-color:var(--red)}@media(max-width:400px){.top nav a{padding:0 14px}}
 .lead{margin-top:6px;font-size:18px}.tag{font:600 clamp(22px,3.2vw,28px)/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:8px 0 0}
 .nowth{display:flex;flex-wrap:wrap;gap:16px 48px;margin-top:14px;font-size:18px}.nowth>div{flex:0 1 460px}.nowth h3{font:600 20px/1.3 Barlow,"Segoe UI",sans-serif;margin:0 0 2px}.nowth p{margin:0 0 4px}.nowth .say{font-size:20px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
@@ -46,7 +46,7 @@ a{color:inherit}
 <h1>Rope Drop Report</h1>
 <p class="tag">Know before the rope drops.</p>
 <p class="lead">Five weather models, three Idaho hills, one educated guess.</p>
-<div class="top"><div><nav id="nav" aria-label="Ski hill"></nav><nav id="kind" class="kind" aria-label="Forecast type" hidden></nav></div><span id="when"></span></div>
+<div class="top"><div><nav id="nav" aria-label="Ski hill"></nav><nav id="kind" class="kind" aria-label="Forecast" hidden></nav></div><span id="when"></span></div>
 <h2 id="head" style="font-size:clamp(28px,4.5vw,40px);margin:26px 0 0"></h2><div class="nowth"><div id="line" hidden><h3></h3><p></p><p class="say"></p><p></p></div><div><h3>Coming up</h3><p id="lead"></p></div></div>
 <div class="spans" id="spans"></div>
 <div class="bars" id="chart" style="margin-top:10px"></div></div>
@@ -75,7 +75,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(d,o)=>new Date(d+'T12:00').toLocaleDateString('en-US',o),md=d=>day(d,{month:'short',day:'numeric'}),wmd=d=>day(d,{weekday:'long',month:'long',day:'numeric'});
 const pc=p=>p==null?'n/a':p>0&&p<.01?'<1%':Math.round(p*100)+'%';
 const nav=q=>q.map(x=>`<a href="${esc(x.url)}"${x.here?' aria-current="page"':''}>${esc(x.name)}</a>`).join('');$('nav').innerHTML=nav(D.hills);
-if(D.kinds.length){$('kind').hidden=false;$('kind').innerHTML=nav(D.kinds)}
+if(D.kinds.length){$('kind').hidden=false;$('kind').innerHTML='<span>Forecast</span>'+nav(D.kinds)}
 // If an update is missed, drop the days that are over so the page still starts on today at the hill.
 const now=new Date().toLocaleDateString('en-CA',{timeZone:H.tz}),left=F.days.filter(x=>x.d>=now),late=left.length<F.days.length&&left.length>=10;if(late){F.days=left;D.was=null}
 const T0=F.days[0].d,plus=n=>new Date(Date.parse(D.today)+n*864e5).toISOString().slice(0,10),age=(Date.now()-new Date(D.built))/36e5;

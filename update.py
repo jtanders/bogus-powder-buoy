@@ -420,7 +420,7 @@ def main():
         D["built"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
         url = {x["slug"]: "./" if j == 0 else page_of(j, x) for j, x in enumerate(hills)}; me = h.get("resort_as", h["slug"]); pair = {x["resort_as"]: x["slug"] for x in hills if x.get("mix")}
         D["hills"] = [{"name": x["short"], "url": url[pair.get(x["slug"], x["slug"]) if h.get("mix") else x["slug"]], "here": x["slug"] == me} for x in hills if not x.get("mix")]      # a hill's button keeps you on the same kind of page
-        D["kinds"] = [{"name": "Simple forecast", "url": url[me], "here": not h.get("mix")}, {"name": "Beta forecast", "url": url[pair[me]], "here": bool(h.get("mix"))}] if me in pair else []
+        D["kinds"] = [{"name": "Simple", "url": url[me], "here": not h.get("mix")}, {"name": "Multi-station (beta)", "url": url[pair[me]], "here": bool(h.get("mix"))}] if me in pair else []
         blob = json.dumps(D, separators=(",", ":")).replace("<", "\\u003c")
         page = tpl.replace("__RESORT__", h["name"].removesuffix(" (Beta)")).replace("__HILL__", h["name"]).replace("__SHORT__", h["short"]).replace("__SNOWIEST__", h["snowiest"]).replace("__REPORT__", h["report"]).replace("__ONTHESNOW__", h["onthesnow"]).replace("__WINTERS__", str(h["winters"])).replace("__FEET__", f"{h['snotel_ft']:,}").replace("__STATION__", h["station"].split(" station")[0]).replace("/*DATA*/null", blob)
         (ROOT / page_of(i, h)).write_text(page); ok = True; print(h["slug"], "ok", "missing:", D["missing"] or "none")

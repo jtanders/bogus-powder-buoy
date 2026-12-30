@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Bogus Buoy: __HILL__</title>
-<meta name="description" content="Educated guesses about powder days at __HILL__, from five weather models and zero buoys.">
+<title>Rope Drop Report: __HILL__</title>
+<meta name="description" content="Educated guesses about powder days at __HILL__, from five weather models. Know before the rope drops.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#0b6478,#07323e);--far:light-dark(#2d8093,#0f4656);--snow:#fff;--on:#fff;--red:#ff6a4d;--bg:light-dark(#fff,#0c1c21);--ink:light-dark(#10282f,#eaf3f4);--mut:light-dark(#4b636a,#a3babf);--line:light-dark(#d5dfe1,#29424a);--wave:light-dark(#0b7c94,#4fb6cb);--pop:light-dark(#d23c1e,#ff7a5f);--tint:light-dark(#e6f1f3,#12303a)}
@@ -13,7 +13,7 @@ h1{font-size:clamp(34px,6vw,52px);max-width:19ch}h2{font-size:32px;margin-bottom
 .hero{background:var(--sky);color:var(--on);padding-bottom:0;position:relative;overflow:hidden}
 .top{display:flex;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin:20px 0 0;font-weight:600}#when{font-weight:400}
 .top nav{display:flex;gap:8px;flex-wrap:wrap}.top nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #fff;text-decoration:none}.top nav a[aria-current]{background:#fff;color:#0b4c5b}#when{align-self:center}
-.lead{margin-top:12px;font-size:18px}
+.lead{margin-top:6px;font-size:18px}.tag{font:600 clamp(22px,3.2vw,28px)/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:8px 0 0}
 .nowth{display:flex;flex-wrap:wrap;gap:16px 48px;margin-top:14px;font-size:18px}.nowth>div{flex:0 1 460px}.nowth h3{font:600 20px/1.3 Barlow,"Segoe UI",sans-serif;margin:0 0 2px}.nowth p{margin:0 0 4px}.nowth .say{font-size:20px}
 .seg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
 button{font:600 16px Barlow,"Segoe UI",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #fff;background:none;color:#fff;cursor:pointer}
@@ -43,8 +43,9 @@ a{color:inherit}
 </style></head><body>
 <header class="band hero"><svg class="ridge" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 210 C90 190 140 120 230 130 S360 60 450 50 S600 120 690 95 S860 170 1000 120 V300 H0Z"/></svg>
 <div class="in" style="position:relative;z-index:1">
-<h1>The Bogus Buoy</h1>
-<p class="lead">The buoy is bogus. We tried real ones, they barely helped, and now five weather models do the work. Inspired by Utah’s Powder Buoy. Call it an educated guess.</p>
+<h1>Rope Drop Report</h1>
+<p class="tag">Know before the rope drops.</p>
+<p class="lead">Five weather models, three Idaho hills, one educated guess.</p>
 <div class="top"><nav id="nav" aria-label="Ski hill"></nav><span id="when"></span></div>
 <h2 id="head" style="font-size:clamp(28px,4.5vw,40px);margin:26px 0 0"></h2><div class="nowth"><div id="line" hidden><h3></h3><p></p><p class="say"></p><p></p></div><div><h3>Coming up</h3><p id="lead"></p></div></div><p style="margin-top:18px"><span id="dp"></span><span id="rs"></span><a href="__REPORT__">See __RESORT__’s own snow report</a></p>
 <div class="spans" id="spans"></div>
@@ -64,7 +65,7 @@ a{color:inherit}
 <p style="margin-top:20px">On the dashed line, the odds were exactly right. Above it, it snowed more often than we said. Below it, less often.</p><div id="tc" style="max-width:440px"></div><p class="mut">The past winters were tested with NOAA’s model alone, and this page blends five. Our highest odds are held down to what those same winters delivered, so the top row looks a little better than it should. Forecasts for the same storm count more than once.</p></div></details></section>
 <section class="band tint roll"><details><summary><h2>How it works</h2></summary><div class="in">
 <p id="how">The forecast averages five weather models, two of them run by AI, each started many times with small changes. Their water is scaled to what the snow station measured in past winters. The forecast is for __FEET__ feet, where the __STATION__ snow station sits. We also check how cold the air is well above the mountain, because colder storms pile up deeper. A rule turns the water and that temperature into odds, based on what followed similar forecasts from NOAA’s model over six winters. In testing it beat a “normal for winter” guess clearly through day 7 and slightly through day 12. Days past 10 are fainter, and the odds there can’t go higher than testing supports.</p><p>The inches are the models’ average for the day, using __WINTERS__ winters of station readings to turn water into depth.</p>
-<p>The name is a nod to <a href="https://www.skimag.com/culture/the-powder-buoy-storm-predictions-explained/">The Powder Buoy</a>, which ties wave spikes near Hawaii to Utah storms about two weeks later. This page isn't connected with it. We tested that idea here, plus five buoys off Oregon and Washington, and neither helped enough to keep. So no buoys are used.</p>
+<p>Rope drop is when ski patrol opens the terrain, and everybody waiting takes off. This page is for knowing before that. It used to be called The Bogus Buoy, after <a href="https://www.skimag.com/culture/the-powder-buoy-storm-predictions-explained/">The Powder Buoy</a>, which ties wave spikes near Hawaii to Utah storms about two weeks later. This page isn’t connected with it. We tested that idea here, plus five buoys off Oregon and Washington, and neither helped enough to keep.</p>
 <p id="how2">Snow counts as powder when any 24 hours adds 6 inches, credited to the day it finishes. It's measured by how much deeper the station's snow gets, and snow settles, so it usually reads lower than the resort's report. This page isn't run by or connected with __HILL__. For fun and trip planning only. Check the resort before you go.</p>
 <p class="mut" id="src"></p></div></details></section>
 <footer class="band" style="padding-block:20px"><div class="in"><p class="mut" style="margin:0">Built by a skier, not a meteorologist. For fun and trip planning only. Forecast data from <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0).<span id="miss"></span></p></div></footer>

@@ -1,6 +1,8 @@
-# The Bogus Buoy
+# Rope Drop Report
 
-A web page that gives the odds of a powder day (6 inches or more in any 24 hours) at Bogus Basin, Brundage Mountain and Sun Valley over the next 16 days, with a scorecard that grades its own calls. The name is a joke: it uses weather models, not buoys. Live at https://jtanders.github.io/bogus-powder-buoy/ (Bogus) and https://jtanders.github.io/bogus-powder-buoy/brundage.html (Brundage) and https://jtanders.github.io/bogus-powder-buoy/sunvalley.html (Sun Valley). Not run by or connected with the resorts or The Powder Buoy.
+*Know before the rope drops.*
+
+A web page that gives the odds of a powder day (6 inches or more in any 24 hours) at Bogus Basin, Brundage Mountain and Sun Valley over the next 16 days, with a scorecard that grades its own calls. It was called The Bogus Buoy until the owner renamed it in December 2026, and the web address still has the old name so old links keep working. Live at https://jtanders.github.io/bogus-powder-buoy/ (Bogus) and https://jtanders.github.io/bogus-powder-buoy/brundage.html (Brundage) and https://jtanders.github.io/bogus-powder-buoy/sunvalley.html (Sun Valley). Not run by or connected with the resorts or The Powder Buoy.
 
 Open `index.html`, `brundage.html` or `sunvalley.html` in any browser. Each page is one self-contained file, so it can also be emailed.
 

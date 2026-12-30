@@ -133,7 +133,7 @@ def forecast(h, today, beta=None):
     Days 0-9 for 3 and 6 in use water and temperature (temp_rule.py). The rest, or everything if the temperature is missing, uses water alone (odds.py).
     "raw" is the plain share of model runs that get there, kept for grading only.
     beta (the Beta pages only): from flows(). Its storm direction adjusts each day's water, and "base" is added for the bottom of the mountain."""
-    days = [(today + dt.timedelta(n)).isoformat() for n in range(16)]; per, water, liquid = {}, {}, {}; wet = h["wet"]; W = h["odds"]; mix = h.get("mix") or {}; up, down = lapse(h); turnf = {d: mix["factor"][x["flow"]] for d, x in (beta or {}).items()}; low = {}
+    days = [(today + dt.timedelta(n)).isoformat() for n in range(16)]; per, water, liquid, sent = {}, {}, {}, {}; wet = h["wet"]; W = h["odds"]; mix = h.get("mix") or {}; up, down = lapse(h); turnf = {d: mix["factor"][x["flow"]] for d, x in (beta or {}).items()}; low = {}
     for m in MODELS:
         try:
             H = get(f"https://ensemble-api.open-meteo.com/v1/ensemble?latitude={h['lat']}&longitude={h['lon']}&elevation={h['elev_m']}"
@@ -144,16 +144,17 @@ def forecast(h, today, beta=None):
         for i, hr in enumerate(H["time"]): idx.setdefault(hr[:10], []).append(i)
         for k in H:
             if not k.startswith("precipitation"): continue
-            t = H.get(k.replace("precipitation", "temperature_2m")); tot, n, cum = {}, {}, [0.0]
+            t = H.get(k.replace("precipitation", "temperature_2m")); tot, n, cum, own = {}, {}, [0.0], {}
             for i, (hr, p) in enumerate(zip(H["time"], H[k])):
                 miss = p is None or not t or t[i] is None; s = 0 if miss else snowfall(h, p * scale[i], t[i] - up); cum.append(cum[-1] + s)
                 if not miss:
-                    d = hr[:10]; tot[d] = tot.get(d, 0) + s; n[d] = n.get(d, 0) + 1; wsum[i] += p * scale[i] / 25.4 * frozen(t[i] - up); wall[i] += p * scale[i] / 25.4; wn[i] += 1
+                    d = hr[:10]; tot[d] = tot.get(d, 0) + s; own[d] = own.get(d, 0) + p / 25.4; n[d] = n.get(d, 0) + 1; wsum[i] += p * scale[i] / 25.4 * frozen(t[i] - up); wall[i] += p * scale[i] / 25.4; wn[i] += 1
             if mix:
                 b = {}
                 for i, (hr, p) in enumerate(zip(H["time"], H[k])):
                     if p is not None and t and t[i] is not None: b[hr[:10]] = b.get(hr[:10], 0) + snowfall(h, p * wet[m] * mix["base"], t[i] + down)
                 for d, v in b.items(): low.setdefault(d, {}).setdefault(m, []).append(v)
+            for d in own: sent.setdefault(d, {}).setdefault(m, []).append(own[d])
             good = [d in idx and n.get(d, 0) >= 20 for d in days]
             def peak(d):                               # most in any 24 hours ending that day
                 return max(cum[e] - cum[max(0, e - 24)] for e in range(idx[d][0] + 1, idx[d][-1] + 2))
@@ -187,7 +188,8 @@ def forecast(h, today, beta=None):
                     "raw": {str(L): round(st.mean(sum(a >= L for a in q) / len(q) for q in w.values() if q), 3) for L in LEVELS},
                     "mean": round(mean, 1) + 0.0, "hi": round(max(mean, a + b * math.sqrt(mean) + c * mean), 1) + 0.0,      # 1 past day in 10 went above hi, backtest/inches_range.py
                     **({"base": round(min(mean, st.mean(st.mean(q) for q in low[d].values())), 1) + 0.0} if d in low else {}),
-                    "models": {MODELS[m]: round(st.mean(q), 1) + 0.0 for m, q in v.items()}})
+                    "models": {MODELS[m]: round(st.mean(q), 1) + 0.0 for m, q in v.items()},
+                    "water": {MODELS[m]: round(st.mean(sent[d][m]), 2) + 0.0 for m in v}})      # inches of water straight from each model, before any of our adjustments, so a hill's two pages match
     spans = [{"from": a, "to": b, "p": round(logistic(W["span"][j], (math.sqrt(cum[24 * b] - cum[24 * a]),)), 3), "normal": h["normal_spans"][j]} for j, (a, b) in enumerate(SPANS)]
     for j, w in enumerate(W7["span"]):
         z = aloft(24 * SPANS[j][0], 24 * SPANS[j][1])

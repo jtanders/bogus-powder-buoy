@@ -50,6 +50,8 @@ How much it beats "normal for winter" for 6 inches (0 = no better, 100% = perfec
 One line under the chart gives the chance of at least one powder day in days 4 to 10, next to normal. It replaced three big numbers (next 3 days, days 4 to 10, days 11 to 16) on December 26, 2026. Those had their own rule, separate from the bars, so the 3-day number could come out lower than a single day inside it. The line is hidden if that ever happens to it.
 
 ## Snow first, then the odds
+Tap a day and it lists the water each model sees, straight from the model, so a hill's Simple and Beta pages show the same numbers. The inches are ours.
+
 The top of the page talks about ski conditions and shows new snow: the models' average inches for each calendar day, with a faded part that 1 day in 10 should top. Totals sit over days 1 to 3 and days 4 to 10, the same split as the tables and odds below. Nothing is added up past day 10, because that hasn't been tested. The odds have their own chart below.
 
 The headline follows the best odds of 6 inches in 24 hours. The bracket (60% or more, 40%, 15%, or under) decides how sure it sounds, and `headlines` in `snow_lines.json` has the words. The date picks where to start and each hill takes the next one, so no two hills match. The words don't claim anything the odds don't: the brackets are the tested part.

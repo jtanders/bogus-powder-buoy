@@ -81,4 +81,12 @@ ok(tries, [25, 25, 25, 8], "tries at a dead site"); tries.clear()
 try: U.get("https://other.example/")
 except RuntimeError: pass
 ok(tries, [25, 25, 25], "another site still gets its tries"); U.urllib.request.urlopen = keep; U.DOWN.clear()
+# The models' own water reads the same on a hill's two pages, and isn't touched by our scaling or cooling
+today = U.dt.date(2027, 1, 5); hrs = [(U.dt.datetime(2027, 1, 5) + U.dt.timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M") for i in range(384)]; keep = U.get, U.upper_temp
+U.get = lambda u, raw=False: {"hourly": {"time": hrs, "precipitation": [1.27] * 384, "temperature_2m": [-5.0] * 384, "precipitation_member01": [0.0] * 384, "temperature_2m_member01": [-5.0] * 384}}
+U.upper_temp = lambda h: {}
+for slug in ("bogus", "brundage", "sunvalley"):
+    a, b = (U.forecast(next(h for h in HILLS if h["slug"] == s), today)["days"] for s in (slug, slug + "-beta"))
+    ok([x["water"] for x in a], [x["water"] for x in b], slug + ": same water on both pages"); ok(set(a[0]["water"].values()), {0.6}, slug + ": plain water, 24 hours x 0.05 in, averaged with a dry run")
+U.get, U.upper_temp = keep
 print(n, "checks passed")

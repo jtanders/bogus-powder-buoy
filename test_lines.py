@@ -66,4 +66,7 @@ with tempfile.TemporaryDirectory() as d:
     D["resort"] = R("2027-01-15T05:10"); ok(go()["id"], "powder_day", "good file, weather down")
     bad = json.loads(json.dumps(L)); bad["conditions"][0]["triggers"] = {"new_snow_24h_in": {"over": 3}}; f.write_text(json.dumps(bad)); ok(go(), None, "a rule word we don't know")
 U.ROOT, U.get = real, get
+# Whether lifts run or terrain opens is the resort's call, so no line or warning says anything about it (the owner's rule)
+import re as _re
+ok(_re.findall(r"(?i)lift status|(?:close|shut|stop)\w* (?:the )?(?:lift|chair|terrain)|closed|(?:lift|chair)s?\b[^.\"]*(?:spin|run|turn|clos|hold|open)", (U.ROOT / "snow_lines.json").read_text()), [], "nothing about lifts running or closing")
 print(n, "checks passed")

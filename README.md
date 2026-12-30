@@ -68,6 +68,8 @@ Tested on six winters with NOAA's ensemble, one of the page's five models (`back
 
 The line under "Today" is for fun. It comes from `snow_lines.json`, and it never touches the odds, the grading or `log/`.
 
+No line or warning says whether lifts are running or terrain is open. That is the resort's call.
+
 `update.py` works out today's conditions, goes through the list from the lowest priority number, and uses the first one where every trigger matches. A trigger with missing data doesn't match, and if nothing matches it uses the default. The hill and the date pick the line, so it stays put all day unless the conditions themselves change. A safety note shows as its own plain sentence. The page shows it under "Today" with the sky, high and peak gust, beside "Coming up", which is the forecast in words.
 
 - New snow and base depth come from the resort's report. New snow only counts if the report is dated today.

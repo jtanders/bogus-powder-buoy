@@ -63,11 +63,11 @@
       "label": "Wind",
       "priority": 1,
       "triggers": { "wind_gust_mph": { "min": 30 } },
-      "safety_note": "High winds may close lifts. Check lift status before you go.",
+      "safety_note": "Strong gusts up high. Dress for the wind chill and watch for blowing snow.",
       "lines": [
-        "Hold onto your hat and check the lift status.",
-        "Wind buff up high, if the chairs are spinning.",
-        "Free exfoliation on every chair ride.",
+        "Hold onto your hat. And your poles.",
+        "Good odds of wind buff up high.",
+        "Free exfoliation, no appointment needed.",
         "Skiing downhill may require poling today.",
         "Buckle the helmet and zip it to the nose.",
         "Yesterday's snow is now in the next county."
@@ -123,7 +123,7 @@
       "label": "Thin Cover",
       "priority": 5,
       "triggers": { "base_depth_in": { "below": 20 } },
-      "safety_note": "Early season hazards. Watch for rocks, stumps, and closed terrain.",
+      "safety_note": "Early season hazards. Watch for rocks and stumps.",
       "lines": [
         "Rock skis only. Leave the good ones home.",
         "Early season hazards, also known as the hill.",

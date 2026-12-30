@@ -1,6 +1,7 @@
-"""Checks the Sun Valley (Beta) station mix with made-up storms. No internet needed. Run: python3 test_baldy.py"""
+"""Checks the Beta pages' station mixes with made-up storms. No internet needed. Run: python3 test_mixes.py"""
 import datetime as dt, json, math
-import baldy as B, update as U
+import mixes, update as U
+B = mixes.HILLS["sunvalley-beta"]
 n = 0
 def ok(got, want, what):
     global n; n += 1
@@ -30,7 +31,7 @@ wet = {s: B.smooth(raw(0, 1, 36)) for s in B.STATIONS}; ok(max(B.gains(wet, F("S
 bad = raw(10, 1); bad[0]["values"][50]["value"] = -99.9; bad[1]["values"][51]["value"] = None; ok(max(B.gains({**S, "450": B.smooth(bad)}, F("SW")).values()), 12.1, "a bad reading and a missing one")
 e = max(g); q = B.now_at(S["450"], e); ok((q["depth"], q["temp"]), (50, 20), "latest reading"); ok(B.now_at(None, e), {"depth": None, "d24": None, "w24": None, "temp": None}, "dead station")
 # The forecast's directions: past day 10, or with no wind, the everyday mix
-today = dt.date(2027, 1, 10); H = {"lat": 0, "lon": 0, "elev_m": 1, "tz": "America/Boise", "slug": "x"}; T = [(dt.datetime(2027, 1, 10) + i * B.H).strftime("%Y-%m-%dT%H:%M") for i in range(384)]; real = U.get
+today = dt.date(2027, 1, 10); H = {"lat": 0, "lon": 0, "elev_m": 1, "tz": "America/Boise", "slug": "sunvalley-beta"}; T = [(dt.datetime(2027, 1, 10) + i * B.H).strftime("%Y-%m-%dT%H:%M") for i in range(384)]; real = U.get
 def fake(url, raw=False):
     if "wind" in url:
         if down: raise RuntimeError("offline")
@@ -38,7 +39,26 @@ def fake(url, raw=False):
     return {"hourly": {"time": T, "precipitation": [1] * 384, "precipitation_member01": [1] * 384, "temperature_2m": [0] * 384}}
 U.get = fake; down = False; o = list(U.flows(H, today).values()); ok([o[i]["flow"] for i in (0, 1, 9, 10, 15)], ["SW", "NW", "NW", "any", "any"], "days ahead"); ok(o[0]["wind"], [25, 205], "mph and degrees"); ok(o[12]["wind"], None, "too far out")
 down = True; ok({x["flow"] for x in U.flows(H, today).values()}, {"any"}, "wind source down"); U.get = real
-h = json.loads((U.ROOT / "hills.json").read_text())[-1]; ok(h["slug"], "sunvalley-beta", "last hill"); ok(set(h["mix"]["factor"]), set(B.MIX), "a factor for every direction")
+HILLS = json.loads((U.ROOT / "hills.json").read_text()); ok({h["slug"] for h in HILLS if h.get("mix")}, set(mixes.HILLS), "every Beta has a mix")
+for h in HILLS:
+    if h.get("mix"): ok(set(h["mix"]["factor"]), set(mixes.HILLS[h["slug"]].MIX), "a factor for every direction"); ok(h["resort_as"] in {x["slug"] for x in HILLS if not x.get("mix")}, True, "sits beside a regular page")
+# The other Betas: the owner's directions at each edge, shares and boosts, and what happens when a station is out
+def edges(m, want):
+    for d, f in want: ok(m.flow(d), f, f"wind {d}")
+G, R = mixes.HILLS["bogus-beta"], mixes.HILLS["brundage-beta"]
+edges(G, ((110, "SE"), (159, "SE"), (160, "SW"), (235, "SW"), (236, "W"), (330, "W"), (331, "any"), (0, "any"), (109, "any"), (None, "any")))
+edges(R, ((190, "SW"), (275, "SW"), (276, "NW"), (350, "NW"), (351, "any"), (0, "any"), (189, "any"), (None, "any")))
+for m, want in ((G, {"SW": 11.25, "W": 10.7, "SE": 11.0, "any": 10.9}), (R, {"SW": 11.1, "NW": 10.675, "any": 10.75})):
+    ok(set(m.MIX), {f for *_, f in m.WAYS} | {"any"}, "a mix for every direction"); ok(set(m.words["names"]), set(m.STATIONS), "a name for every station"); ok(set(m.words["short"]), set(m.MIX), "a label for every direction")
+    for f, x in want.items():
+        ok(sum(m.MIX[f].values()), 1.0, "shares add to 1"); ok(m.blend(f, dict.fromkeys(m.STATIONS, 10)), x, "ten everywhere, " + f)
+        for s in m.MIX[f]: w = m.weights(f, [q for q in m.STATIONS if q != s]); ok(sum(w.values()), 1.0, f"{f} without {s}"); ok(s in w, False, "missing station has no share")
+    S2 = {s: mixes.smooth(raw(10, 1)) for s in m.STATIONS}; f = m.WAYS[0][2]; ok(max(m.gains(S2, F(f)).values()), round(12.1 * want[f] / 10, 1), "a whole storm"); ok(max(m.base_gain(S2, t) or 0 for t in S2[m.base]["WTEQ"]), 12.1, "base is its own station")
+    ok(max(m.gains({m.base: S2[m.base]}, F(f)).values(), default=None), None, "one station isn't enough")
+ok(G.blend("SW", {"978": None, "550": 10, "637": 5}), 8.0, "Bogus Basin station out"); ok(R.blend("SW", {"370": 10, "740": None, "782": 10}), (.55 * 12 + .15 * 10) / .7, "Secesh out")
+for h in HILLS:
+    a, b = U.lapse(h); m = mixes.HILLS.get(h["slug"]); ok((a, b), (0, 0) if not m else ((m.up_m - h["elev_m"]) * .0065, (h["elev_m"] - m.low_m) * .0065), "colder up top, warmer at the base")
+ok(U.lapse(next(h for h in HILLS if h["slug"] == "sunvalley-beta"))[0], 0, "Sun Valley's models are already read up high")
 # Season so far: 1 inch a day against each hill's normal
 day = lambda k, v=1: {dt.datetime(2026, 11, 1) + dt.timedelta(k + 1): v}; many = lambda ks: {t: v for k in ks for t, v in day(k).items()}
 N = json.loads((U.ROOT / "normals.json").read_text()); ok(set(N), {x["slug"] for x in json.loads((U.ROOT / "hills.json").read_text())}, "normals for every hill")

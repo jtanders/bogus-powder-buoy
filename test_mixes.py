@@ -66,4 +66,8 @@ for s, q in N.items():
     ok(len(q["day"]), 166, "Nov 1 to Apr 15"); z = U.so_far({"slug": s}, many(range(30)), 2026); ok((z["in"], z["to"], z["normal"]), (30, "2026-11-30", round(sum(q["day"][:30]))), s + " season so far")
 B2 = {"slug": "bogus"}; ok(U.so_far(B2, many(range(9)), 2026), None, "too early"); ok(U.so_far(B2, {}, 2026), None, "nothing in"); ok(U.so_far(B2, many(range(0, 60, 2)), 2026), None, "too many gaps"); ok(U.so_far({"slug": "nowhere"}, many(range(30)), 2026), None, "a hill without normals")
 g = many([k for k in range(30) if k != 20]); ok(U.so_far(B2, g, 2026)["normal"], round(sum(N["bogus"]["day"][:30]) - N["bogus"]["day"][20]), "a missing day leaves both sides"); ok(U.so_far(B2, many(range(173)), 2026), None, "season over"); ok(U.so_far(B2, {**many(range(30)), dt.datetime(2026, 11, 1): 9, dt.datetime(2026, 11, 5, 7): 9}, 2026)["in"], 30, "only midnights after Nov 1")
+# Is an update due? A page that isn't there yet must not stop the run
+import due, pathlib
+N0 = dt.datetime(2027, 1, 10, 20, tzinfo=dt.timezone.utc); ago = lambda h: N0 - dt.timedelta(hours=h)
+ok(due.built(pathlib.Path("no-such-page.html")).year, 2000, "missing page"); ok(due.due(N0, [ago(1), due.built(pathlib.Path("no-such-page.html"))]), True, "one page missing"); ok(due.due(N0, [ago(1), ago(5)]), False, "all fresh"); ok(due.due(N0, [ago(1), ago(6)]), True, "one page old")
 print(n, "checks passed")

@@ -158,7 +158,7 @@ def forecast(h, today, beta=None):
             good = [d in idx and n.get(d, 0) >= 20 for d in days]
             def peak(d):                               # most in any 24 hours ending that day
                 return max(cum[e] - cum[max(0, e - 24)] for e in range(idx[d][0] + 1, idx[d][-1] + 2))
-            mem.append({"day": [tot[d] if g else None for d, g in zip(days, good)], "max": [peak(d) if g else None for d, g in zip(days, good)]})
+            mem.append({"day": [tot[d] if g else None for d, g in zip(days, good)], "max": [peak(d) if g else None for d, g in zip(days, good)], "morn": cum[30] - cum[6] if all(good[:2]) else None})
         if mem:
             per[m] = mem
             for i, hr in enumerate(H["time"]):
@@ -197,7 +197,8 @@ def forecast(h, today, beta=None):
     def total(a, b):                                   # snow over days a..b-1: 1 run in 10 below, middle, 1 in 10 above
         q = sorted(sum(x["day"][a:b]) for mem in per.values() for x in mem if None not in x["day"][a:b])
         return [round(q[int(f * len(q))], 1) + 0.0 for f in (.1, .5, .9)] if q else None
-    return {"days": out, "spans": spans, "members": sum(len(x) for x in per.values()), "used": [MODELS[m] for m in per], "next3": total(1, 4), "tomorrow": total(1, 2)}
+    return {"days": out, "spans": spans, "members": sum(len(x) for x in per.values()), "used": [MODELS[m] for m in per], "morn": (lambda q: round(st.mean(q), 1) + 0.0 if q else None)([st.mean(x) for x in ([a["morn"] for a in mem if a["morn"] is not None] for mem in per.values()) if x]),      # 6 am today to 6 am tomorrow, what the resort should report in the morning
+            "next3": total(1, 4), "tomorrow": total(1, 2)}
 
 def hrrr(h, today):
     """HRRR, NOAA's 2-mile model, for tomorrow only: it runs about two days out. None when it doesn't reach the end of tomorrow yet."""
@@ -321,13 +322,14 @@ def station_temps(h, now):
     r = get(f"https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets={h['snotel']}&elements=TOBS&duration=HOURLY&beginDate={a[:10]}%2000:00&endDate={e}%2023:00")
     return [v.get("value") for v in sorted(r[0]["data"][0]["values"], key=lambda v: v["date"]) if v["date"] >= a]
 
-def conditions(today, resort, fc, day, temps):
-    """The values snow_lines.json checks. None means we don't know, and a trigger never matches that."""
+def conditions(today, resort, fc, day, temps, ahead=False):
+    """The values snow_lines.json checks. None means we don't know, and a trigger never matches that.
+    ahead: today is really tomorrow, so its new snow is our forecast for the 24 hours before the lifts open."""
     H = list(((day or {}).get("hours") or {}).values()); col = lambda i: [x[i] for x in H if x[i] is not None]; F, G, S, W = (col(i) if len(col(i)) >= 5 else [] for i in range(4))
-    much = lambda k: sum(k in x for x in W); fog = W and much("fog") * 2 > len(W); wet = {k: much(k) for k in ("rain", "snow")} if W else None; ds = (fc or {}).get("days") or []
+    much = lambda k: sum(k in x for x in W); fog = W and much("fog") * 2 > len(W); wet = {k: much(k) for k in ("rain", "snow")} if W else None; ds = [x for x in (fc or {}).get("days") or [] if x["d"] >= today.isoformat()]
     fresh = resort and resort["at"][:10] == today.isoformat()           # yesterday's report isn't about the last 24 hours any more
     cloud = st.mean(S) if S else None
-    return {"new_snow_24h_in": resort["h24"] if fresh else None, "base_depth_in": resort["depth"] if resort else None,
+    return {"new_snow_24h_in": (fc or {}).get("morn") if ahead else resort["h24"] if fresh else None, "base_depth_in": resort["depth"] if resort else None,
             "forecast_snow_48h_in": round(ds[0]["mean"] + ds[1]["mean"], 1) if len(ds) > 1 and ds[0]["d"] == today.isoformat() and ds[1]["d"] == (today + dt.timedelta(1)).isoformat() else None,
             "temp_f": max(F) if F else None, "overnight_low_f": (day or {}).get("low"), "wind_gust_mph": max(G) if G else None,
             "sky": "fog" if fog else None if cloud is None else "clear" if cloud <= 25 else "partly_cloudy" if cloud < 88 else "overcast",       # the Weather Service's own cutoffs for mostly sunny and cloudy
@@ -369,6 +371,11 @@ def today_line(h, n, now, D, path):
     kept = soft("saved hours", lambda: last_day(path, today)); g = soft("today's weather", lambda: get(get(f"https://api.weather.gov/points/{h['lat']},{h['lon']}")["properties"]["forecastGridData"])["properties"]) or {}      # nws() just asked, so this is from memory
     day = soft("today's weather", lambda: grid_day(g, h["tz"], today, kept)) or kept; temps = soft("station temperatures", lambda: station_temps(h, now))
     def pick(): vals = conditions(today, D["resort"], D["fc"], day, temps); return {"d": today.isoformat(), **snow_line(lines, vals, n, today), "vals": vals, "day": day}
+    def ahead():                                       # the same thing for tomorrow. The page switches to it at noon
+        t = today + dt.timedelta(1); q = soft("tomorrow's weather", lambda: grid_day(g, h["tz"], t)); low = (q or {}).get("low")
+        vals = conditions(t, D["resort"], D["fc"], q, temps and temps + ([] if low is None else [low]), True); x = snow_line(lines, vals, n, t)
+        return {"d": t.isoformat(), **x, "text": re.sub(r"\btoday\b", "tomorrow", x["text"]), "vals": vals}
+    D["next"] = soft("snow_lines.json, tomorrow skipped", ahead)
     return soft("snow_lines.json, line skipped", pick)
 
 def score(h, today, fc, snow):
@@ -418,8 +425,8 @@ def main():
         D["versus"] = part("resort log", lambda: verify.versus(h["slug"], resort), [])
         D["season"] = {"powder": sum(s["in"] >= h["powder_in"] for s in spells), "spells": spells[:6], "total": total} if not old else old
         D["line"] = today_line(h, i, dt.datetime.now(ZoneInfo(h["tz"])), D, ROOT / page_of(i, h))
-        try: D["heads"] = headlines(i, today)
-        except Exception as e: print(f"{h['slug']} headlines: {e!r}", file=sys.stderr); D["heads"] = None       # the page has its own set
+        try: D["heads"], D["heads2"] = headlines(i, today), headlines(i, today + dt.timedelta(1))      # this morning's, and the ones from noon on
+        except Exception as e: print(f"{h['slug']} headlines: {e!r}", file=sys.stderr); D["heads"] = D["heads2"] = None       # the page has its own set
         D["built"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
         url = {x["slug"]: "./" if j == 0 else page_of(j, x) for j, x in enumerate(hills)}; me = h.get("resort_as", h["slug"]); pair = {x["resort_as"]: x["slug"] for x in hills if x.get("mix")}
         D["hills"] = [{"name": x["short"], "url": url[pair.get(x["slug"], x["slug"]) if h.get("mix") else x["slug"]], "here": x["slug"] == me} for x in hills if not x.get("mix")]      # a hill's button keeps you on the same kind of page

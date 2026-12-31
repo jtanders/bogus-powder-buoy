@@ -65,6 +65,13 @@ with tempfile.TemporaryDirectory() as d:
     f.write_text(json.dumps(L)); ok(go()["id"], "just_go", "good file, every source down")
     D["resort"] = R("2027-01-15T05:10"); ok(go()["id"], "powder_day", "good file, weather down")
     bad = json.loads(json.dumps(L)); bad["conditions"][0]["triggers"] = {"new_snow_24h_in": {"over": 3}}; f.write_text(json.dumps(bad)); ok(go(), None, "a rule word we don't know")
+    # Tomorrow's line: what the page says from noon on
+    f.write_text(json.dumps(L)); D["fc"] = {"morn": 8.0, "days": [{"d": f"2027-01-{x}", "mean": m} for x, m in ((15, 9), (16, 1), (17, 1))]}; D["resort"] = R("2027-01-15T05:10"); go(); q = D["next"]
+    ok((q["d"], q["id"], q["vals"]["new_snow_24h_in"], q["vals"]["forecast_snow_48h_in"]), ("2027-01-16", "powder_day", 8.0, 2.0), "tomorrow uses the forecast, not this morning's report")
+    D["fc"]["morn"] = None; go(); ok(D["next"]["vals"]["new_snow_24h_in"], None, "no forecast for the morning")
+    f.write_text(json.dumps({**L, "conditions": [], "default": {**L["default"], "lines": ["Liquid powder today."]}})); ok(go()["text"], "Liquid powder today.", "today says today"); ok(D["next"]["text"], "Liquid powder tomorrow.", "tomorrow says tomorrow")
+    U.get = lambda u, raw=False: {"properties": {"forecastGridData": "x"}} if "points" in u else {"properties": g}; f.write_text(json.dumps(L))
+    g = {"temperature": v("degC", ("2027-01-16T07:00:00+00:00/P1D", -20)), "minTemperature": v("degC", ("2027-01-16T02:00:00+00:00/PT14H", -25))}; go(); ok((D["next"]["id"], D["next"]["vals"]["temp_f"], D["next"]["vals"]["overnight_low_f"]), ("bitter_cold", -4.0, -13.0), "tomorrow's own weather, tonight's low")
 U.ROOT, U.get = real, get
 # Whether lifts run or terrain opens is the resort's call, so no line or warning says anything about it (the owner's rule)
 import re as _re

@@ -66,6 +66,8 @@ Tested on six winters with NOAA's ensemble, one of the page's five models (`back
 
 ## Today's conditions line
 
+From noon on, Boise time, the title, this line, "Coming up" and the red bars look at tomorrow and after. The page goes by the clock when it's opened, so it switches even between updates. Tomorrow's new snow is our forecast from 6 am to 6 am, since the resort hasn't reported yet. The bars, odds and tables don't change.
+
 The line under "Today" is for fun. It comes from `snow_lines.json`, and it never touches the odds, the grading or `log/`.
 
 No line or warning says whether lifts are running or terrain is open. That is the resort's call.

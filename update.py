@@ -126,7 +126,7 @@ def several(h, today):
     H = dt.timedelta(hours=24); spells = [{"a": (t - H).isoformat(), "b": t.isoformat(), "in": v} for t, v in snow24.storms({t: v for t, v in g.items() if t >= dt.datetime(y, 11, 1)}, 2)]
     now = [dict(mixes.now_at(S.get(s), end), id=s, name=n, ft=ft) for s, (n, ft) in M.STATIONS.items()]; T0 = M.mean_temp(S, end)
     b = M.base_gain(S, end) if M.base in S else None
-    return snow, spells, so_far(h, g, y), {"at": end.isoformat(), "stations": now, "upper": g[end], "base": None if b is None else round(b, 1), "ratio": mixes.ratio(T0) if T0 is not None else None}
+    return snow, spells, so_far(h, g, y), {"at": end.isoformat(), "stations": now, "upper": g[end], "base": None if b is None else round(b, 1), "ratio": round(mixes.ratio(T0) * M.scale) if T0 is not None else None}
 
 def forecast(h, today, beta=None):
     """Odds come from rules tested in backtest/: average water across the models, scaled to the station, plus temperature aloft -> chance of 3, 6, 12 in.

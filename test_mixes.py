@@ -53,7 +53,7 @@ for m, want in ((G, {"SW": 11.25, "W": 10.7, "SE": 11.0, "any": 10.9}), (R, {"SW
     for f, x in want.items():
         ok(sum(m.MIX[f].values()), 1.0, "shares add to 1"); ok(m.blend(f, dict.fromkeys(m.STATIONS, 10)), x, "ten everywhere, " + f)
         for s in m.MIX[f]: w = m.weights(f, [q for q in m.STATIONS if q != s]); ok(sum(w.values()), 1.0, f"{f} without {s}"); ok(s in w, False, "missing station has no share")
-    S2 = {s: mixes.smooth(raw(10, 1)) for s in m.STATIONS}; f = m.WAYS[0][2]; ok(max(m.gains(S2, F(f)).values()), round(12.1 * want[f] / 10, 1), "a whole storm"); ok(max(m.base_gain(S2, t) or 0 for t in S2[m.base]["WTEQ"]), 12.1, "base is its own station")
+    S2 = {s: mixes.smooth(raw(10, 1)) for s in m.STATIONS}; f = m.WAYS[0][2]; ok(max(m.gains(S2, F(f)).values()), round(12.1 * want[f] / 10 * m.scale, 1), "a whole storm"); ok(max(m.base_gain(S2, t) or 0 for t in S2[m.base]["WTEQ"]), 12.1 * m.scale, "base is its own station")
     ok(max(m.gains({m.base: S2[m.base]}, F(f)).values(), default=None), None, "one station isn't enough")
 ok(G.blend("SW", {"978": None, "550": 10, "637": 5}), 8.0, "Bogus Basin station out"); ok(R.blend("SW", {"370": 10, "740": None, "782": 10}), (.55 * 12 + .15 * 10) / .7, "Secesh out")
 for h in HILLS:
@@ -89,4 +89,6 @@ for slug in ("bogus", "brundage", "sunvalley"):
     a, b = (U.forecast(next(h for h in HILLS if h["slug"] == s), today)["days"] for s in (slug, slug + "-beta"))
     ok([x["water"] for x in a], [x["water"] for x in b], slug + ": same water on both pages"); ok(set(a[0]["water"].values()), {0.6}, slug + ": plain water, 24 hours x 0.05 in, averaged with a dry run")
 U.get, U.upper_temp = keep
+ok({s: m.scale for s, m in mixes.HILLS.items()}, {"sunvalley-beta": 1, "bogus-beta": .75, "brundage-beta": .85}, "inches trimmed to the resorts' reports, Sun Valley left alone")
+ok([round(U.lapse(h)[0], 1) for h in HILLS if h.get("mix")], [0.0, 0.0, 3.0], "only Brundage is cooled for the top")
 print(n, "checks passed")

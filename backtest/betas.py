@@ -109,6 +109,19 @@ def main():
     TB = pd.Series({pd.Timestamp(k): np.mean(v) for k, v in TB.items() if len(v) >= 24}); mid = g[g.index.hour == 0]; mid.index = mid.index - pd.Timedelta(days=1)
     bw = pd.Series({d: baldy.blend(F.get(d.date(), "any"), {i: (None if np.isnan(v) else max(0, v)) for i, v in W.loc[d].items()}) for d in W.index}, dtype=float); Q = pd.DataFrame({"s": mid, "w": bw, "t": TB}).dropna(); Q = Q[Q.w >= .15]
     fl = Q.groupby(pd.cut(Q["t"], [-30, 15, 20, 25, 28, 31, 60]))[["s", "w"]].sum(); fl = (fl.s / fl.w).round(1).tolist(); out["fluff"] = [[a, b] for a, b in zip((15, 20, 25, 28, 31, 99), fl)]; print("inches per inch of water", out["fluff"])
+    if baldy.up_m == baldy.low_m:                      # Bogus: inches per inch of water fitted to the forecast's own temperature at the station, days 0-3
+        from scipy.optimize import nnls
+        A_, Y_, K_ = [], [], []; edge = [a for a, _ in out["fluff"]]
+        for y in YR:
+            K = load(f"geft_{y}.json"); jj = K["points"].index(PT)
+            for yy, r, P, T_, U, V in (q for q in R if q[0] == y):
+                o = (K["runs"].get(r.date().isoformat()) or {}).get("geavg") or {}; c = np.array([np.nan if o.get(str(h)) is None else o[str(h)][jj] for h in range(6, 385, 6)], float) - 273.15 - (EL - TER) * .0065; b_ = np.searchsorted(edge, c * 1.8 + 32).clip(0, 5)
+                for k in range(4):
+                    m = mid.get(r + pd.Timedelta(days=k), np.nan); w = share(24 * k + 8, 24 * k + 32); q = P * w * np.clip((2.5 - c) / 2, 0, 1) * one[flow(P, U, V, 24 * k + 8, 24 * k + 32)]
+                    if np.isfinite(m) and np.isfinite(q[w > 0]).all(): A_.append([q[(b_ == n) & (w > 0)].sum() for n in range(6)]); Y_.append(m); K_.append(y)
+        A_, Y_, K_ = map(np.array, (A_, Y_, K_)); p = np.zeros(len(Y_))
+        for y in YR: p[K_ == y] = A_[K_ == y] @ nnls(A_[K_ != y], Y_[K_ != y])[0]
+        out["fluff"] = [[a, round(float(b), 1)] for a, b in zip(edge, nnls(A_, Y_)[0])]; print("refit to forecast temperature", out["fluff"], "| typical miss on winters it never saw, days 0-3", round(float(abs(p - Y_).mean()), 2), "average said", round(float(p.mean()), 2), "measured", round(float(Y_.mean()), 2))
     I = []
     for y in YR:
         K = load(f"geft_{y}.json"); jj = K["points"].index(PT)

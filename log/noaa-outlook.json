@@ -9,5 +9,6 @@
 "2026-12-29":{"rows":[{"from":"2027-01-03","to":"2027-01-07","temp":"A","wet":"A","sure":4},{"from":"2027-01-05","to":"2027-01-11","temp":"A","wet":"A","sure":3}],"risk":null},
 "2026-12-30":{"rows":[{"from":"2027-01-04","to":"2027-01-08","temp":"A","wet":"A","sure":4},{"from":"2027-01-06","to":"2027-01-12","temp":"A","wet":"A","sure":4}],"risk":null},
 "2026-12-31":{"rows":[{"from":"2027-01-05","to":"2027-01-09","temp":"A","wet":"A","sure":4},{"from":"2027-01-07","to":"2027-01-13","temp":"A","wet":"A","sure":4}],"risk":null},
-"2027-01-01":{"rows":[{"from":"2027-01-06","to":"2027-01-10","temp":"A","wet":"A","sure":4},{"from":"2027-01-08","to":"2027-01-14","temp":"A","wet":"A","sure":4}],"risk":{"level":"Slight","text":"Slight risk of heavy snow for portions of the Northern and Central Rockies and Great Basin, Jan 8-14."}}
+"2027-01-01":{"rows":[{"from":"2027-01-06","to":"2027-01-10","temp":"A","wet":"A","sure":4},{"from":"2027-01-08","to":"2027-01-14","temp":"A","wet":"A","sure":4}],"risk":{"level":"Slight","text":"Slight risk of heavy snow for portions of the Northern and Central Rockies and Great Basin, Jan 8-14."}},
+"2027-01-02":{"rows":[{"from":"2027-01-07","to":"2027-01-11","temp":"A","wet":"A","sure":4},{"from":"2027-01-09","to":"2027-01-15","temp":"A","wet":"A","sure":4}],"risk":{"level":"Slight","text":"Slight risk of heavy snow for portions of the Northern and Central Rockies and Great Basin, Jan 9-13."}}
 }
